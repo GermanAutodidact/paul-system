@@ -1,0 +1,37 @@
+research_outline:
+  topic: "Neue lokale KI-Bildmodelle (Gen/Edit), max 4,5 GB Dateigroesse, Released nicht aelter als 3 Monate (>= 2026-05-13)"
+  goal: "Top-10-Liste der besten Modelle mit Quant/Groesse, Release-Datum, Qualitaets-Benchmarks, Kompatibilitaet (ComfyUI/llama.cpp/GGUF)"
+  date: "2026-08-13"
+  nodes:
+    - id: n1
+      title: "Modell-Kandidaten (Released >= 2026-05)"
+      questions:
+        - "Welche neuen open-weights Bildmodelle (T2I/I2I/Edit) wurden seit Mai 2026 released (HF/ModelScope/GitHub)?"
+        - "Welche haben GGUF- oder kleine Quant-Varianten <= 4,5 GB (Q4/Q5/Q6, FP8)?"
+        - "Parameter-Klassen: 0,2B-8B (4B, 6B, 7B, 8B)"
+      sources: [huggingface, github, web]
+    - id: n2
+      title: "GGUF-Verfuegbarkeit & Runtime-Kompatibilitaet"
+      questions:
+        - "Gibt es GGUF-Quantisierungen (unsloth, mradermacher, QuantFactory) <= 4,5 GB?"
+        - "Laeuft das Modell in ComfyUI / llama.cpp / diffusers (CPU-Offload)?"
+        - "Exakte Dateigroessen der Quanten (Q2_K bis Q8_0)"
+      sources: [huggingface, github]
+    - id: n3
+      title: "Qualitaets-Benchmarks & Vergleich"
+      questions:
+        - "CEdit-Bench / GEdit-Bench / GenEval / DPG / WISE Werte der Kandidaten"
+        - "Human-Preference (Elo, AI Arena, Win-Rate) fuer Editing und Photorealismus"
+        - "Vergleich mit FLUX.2 Klein 4B als Baseline"
+      sources: [web, papers, leaderboards]
+    - id: n4
+      title: "Community-Feedback & Verifikation"
+      questions:
+        - "Reddit/Forums: welche neuen kleinen Modelle werden empfohlen (2026-06 bis 08)?"
+        - "Bekannte Probleme: fehlende Tools, schwaches Editing, halluzinierte Edits"
+        - "Sind die Top-Kandidaten aktuell nutzbar (ComfyUI-Workflows, Demos)?"
+      sources: [reddit, web]
+  output:
+    format: markdown
+    location: "C:\\Users\\elect\\.config\\opencode\\knowledge\\TOP10_NEUE_LOKALE_BILDMODELLE_2026.md"
+    citation_rule: "min. 3 unabhaengige Quellen pro Kern-Claim"

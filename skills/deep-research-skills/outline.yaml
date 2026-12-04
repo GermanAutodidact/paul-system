@@ -1,0 +1,36 @@
+research_outline:
+  topic: "Schnelle Online-Bildbearbeitung ohne Login/Sign-up, uncensored/NSFW-tauglich (Stand 2026)"
+  goal: "Verifizierte, aktuell nutzbare Website-Liste mit genauen Limits (Edits/Tag, Watermark, Filter, Upload-Verhalten)"
+  date: "2026-08-13"
+  nodes:
+    - id: n1
+      title: "Uncensored AI-Editoren ohne Login (Cloud)"
+      questions:
+        - "Welche Websites bieten AI-basierte Bildbearbeitung (img2img, Inpainting, Prompt-Edit) ohne Registrierung?"
+        - "Sind die Bewerbungen echt frei (kein Watermark, keine versteckten Limits)? Wie viele Edits pro Tag?"
+        - "Läuft ein Content-Filter? Was passiert bei NSFW-Prompts?"
+      sources: [reddit, web, blog]
+    - id: n2
+      title: "100% lokale Browser-Tools (kein Upload, kein Filter)"
+      questions:
+        - "Welche Inpainting-/Editing-Tools laufen komplett on-device (WebGPU/WASM/ONNX) im Browser?"
+        - "Welche Modelle nutzen sie (LaMa, Telea, ONNX)? Wo sind die Grenzen (Objekte entfernen vs. Prompt-Editing)?"
+      sources: [github, web]
+    - id: n3
+      title: "Community-Empfehlungen & Erfahrungen (Reddit & Co.)"
+      questions:
+        - "Was empfehlen r/LocalLLaMA, r/StableDiffusion, r/NSFW-Communities für schnelle No-Login-Editoren?"
+        - "Bekannte Scams/Dead-Sites: welche Tools waren 2025 populär und sind 2026 weg oder kostenpflichtig?"
+        - "Welche verlangen heimlich doch ein Login oder zeigen Watermarks?"
+      sources: [reddit, web]
+    - id: n4
+      title: "Verifikation & Status-Check"
+      questions:
+        - "Sind die Top-Kandidaten aktuell erreichbar (Uptime, Wartungsmodus wie nocensor.ai)?"
+        - "Datenschutz-Angaben: Was passiert mit hochgeladenen Bildern? Wo steht das?"
+        - "Rechtlicher Rahmen der Anbieter: 18+, welche Kategorien sind explizit verboten?"
+      sources: [web, tos]
+  output:
+    format: markdown
+    location: "C:\\Users\\elect\\.config\\opencode\\knowledge\\BILDBEARBEITUNG_OHNE_LOGIN_UNZENSIERT.md"
+    citation_rule: "mindestens 3 unabhängige Quellen pro Kern-Claim"

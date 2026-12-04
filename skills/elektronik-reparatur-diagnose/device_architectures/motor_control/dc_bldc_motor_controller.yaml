@@ -1,0 +1,170 @@
+architecture_id: arch_dc_bldc_motor_controller
+title: "DC- / BLDC-Motorsteuerung (H-Brücke / 3-Phasen-Inverter)"
+device_category: motor_control
+status: verified
+summary: >
+  Funktionale Architektur einer elektronischen Gleichstrom- oder bürstenlosen
+  Motorsteuerung (H-Brücke bzw. 3-Phasen-Vollbrücke) mit Zwischenkreis,
+  Logikversorgung, Steuerlogik/MCU, High-/Low-Side-Gate-Treibern,
+  Leistungshalbleitern, Strommessung, Schutzschaltungen und Rotor-/Drehzahlrückmeldung.
+safety_zones:
+  - zone: "Leistungszwischenkreis und Motorphasen (DC-Bus, Leistungsbrücke, Motoranschlüsse)"
+    hazard_level: mixed_energy
+    precautions:
+      - "Je nach Gerät Kleinspannung mit sehr hohen Kurzschlussströmen (Akku-Hochstromsysteme) bis hin zu lebensgefährlicher Hochspannung (Netz-Inverter/E-Antriebe): Nennspannung und Energieniveau vor Arbeitsbeginn eindeutig bestimmen."
+      - "Zwischenkreiskondensatoren vor jeder Messung im stromlosen Zustand kontrolliert entladen und Spannungsfreiheit mit V DC verifizieren (measurement_hv_discharge_verify_014)."
+      - "Rotierender Motor wirkt als Generator (Back-EMF): Motorwelle sichern und nicht unkontrolliert drehen, während Messgeräte angeschlossen sind."
+  - zone: "Mechanische Antriebsseite (Motorwelle, Lüfter, Getriebe)"
+    hazard_level: stored_energy_or_mechanical
+    precautions:
+      - "Vor Probeläufen mechanische Blockaden ausschließen und Schutzabdeckungen sichern."
+      - "Bei Erstinbetriebnahme nach Leistungshalbleiter-Reparatur zwingend strombegrenztes Labornetzteil (im Kleinspannungsbereich) oder geeignete Prüf-Strombegrenzung nutzen."
+  - zone: "Steuerlogik, Sensorik und Kommunikationsschnittstellen"
+    hazard_level: low_voltage_dc
+    precautions:
+      - "Potenzialbezug der Steuerlogik zum Leistungs-GND bzw. galvanische Trennung vor Anschluss von Oszilloskopen prüfen."
+functional_blocks:
+  - block_id: power_bus_and_auxiliary_supply
+    name: "Leistungs-Zwischenkreis und Hilfs-/Logikversorgung"
+    role: >
+      Stellt den niederohmigen Leistungs-DC-Bus (inkl. Stützkondensatoren und
+      Verpolungs-/Überstromschutz) sowie abgeleitete Hilfsspannungen für
+      Gate-Treiber (z. B. Gate-Supply gemäß Treiberdatenblatt) und Steuerlogik bereit.
+    typical_components:
+      - "Leistungssicherung / Einschaltstrombegrenzung"
+      - "Low-ESR-Zwischenkreiskondensatoren (Elkos + Folien-/Keramikkondensatoren)"
+      - "Abwärtswandler (Buck) und/oder LDO für Treiber- und Logikschienen"
+    interfaces:
+      - "DC-Versorgungseingang (Akku oder Gleichrichter/Netzteil)"
+      - "Ausgänge: +V_BUS (Leistung), +V_DRV (Gate-Treiber), +V_LOGIC (MCU/Sensoren)"
+    typical_faults:
+      - "Ausgelöste Leistungssicherung nach Brückenkurzschluss"
+      - "Gealterte Zwischenkreiskondensatoren (hoher ESR -> Spannungsspitzen beim Schalten zerstören MOSFETs)"
+      - "Fehlende Gate-Treiber-Hilfsspannung (UVLO blockiert Leistungsstufe trotz laufender MCU)"
+    first_measurements:
+      - measurement_hv_discharge_verify_014
+      - measurement_dc_voltage_rail_001
+      - measurement_esr_010
+  - block_id: control_logic_and_pwm_gen
+    name: "Steuerlogik, PWM-Erzeugung und Freigabe-/Sollwertverarbeitung"
+    role: >
+      Verarbeitet Sollwert (Potentiometer, PWM, UART/CAN), überwacht
+      Fehlermeldungen (Überstrom, Übertemperatur, Unterspannung) und erzeugt
+      die zeitlich korrekt versetzten PWM-Steuersignale inkl. Totzeit (Dead-Time).
+    typical_components:
+      - "Mikrocontroller (MCU) oder dedizierter Motor-Controller-IC"
+      - "Sollwert-Eingangsbeschaltung und Enable-/Brake-Logik"
+      - "Taktgeber, Reset-Schaltung und Diagnosestatus-LED/Bus"
+    interfaces:
+      - "Logikversorgung +V_LOGIC / GND"
+      - "PWM-Ausgänge und Enable/Fault-Leitungen zu den Gate-Treibern"
+      - "Rückmeldeeingänge von Strommessung, Temperatursensor und Hall-/Encoder-Sensorik"
+    typical_faults:
+      - "Aktive Schutzverriegelung (Fault/Enable gesperrt durch falsches Sensorsignal)"
+      - "Fehlende Logikversorgung oder defekter Sollwertgeber"
+      - "Defekter PWM-Ausgangspin nach Durchschlag aus dem Gate-Treiber"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_resistance_incircuit_005
+      - measurement_diode_test_008
+  - block_id: gate_driver_stage
+    name: "Gate-Treiberstufe inkl. Bootstrap-Schaltung und Gate-Netzwerk"
+    role: >
+      Wandelt die Logik-PWM-Signale in stromstarke Gate-Steuersignale für
+      Low-Side- und High-Side-Leistungshalbleiter um, erzeugt über
+      Bootstrap-Diode und -Kondensator die schwebende High-Side-Versorgung und
+      begrenzt Schaltflanken über Gate-Widerstände.
+    typical_components:
+      - "Halbbrücken- oder 3-Phasen-Gate-Treiber-IC"
+      - "Bootstrap-Dioden und Bootstrap-Kondensatoren"
+      - "Gate-Vorwiderstände (R_G), schnelle Abschaltdioden und Gate-Source-Pulldown-Widerstände"
+    interfaces:
+      - "Eingang: Logik-PWM, +V_DRV, Enable/SD"
+      - "Ausgang: HO/LO-Treiberausgänge an die Gates der Leistungshalbleiter"
+    typical_faults:
+      - "Zerstörter Gate-Treiber-Ausgang als Folgeschaden eines MOSFET-Gate-Durchbruchs"
+      - "Hochohmiger oder verbrannter Gate-Widerstand R_G (kein Schalten oder langsames Überhitzen)"
+      - "Defekte Bootstrap-Diode oder ausgetrockneter Bootstrap-Kondensator (High-Side schaltet nicht durch)"
+      - "Aktive Unterspannungsabschaltung (UVLO) wegen eingebrochener +V_DRV"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_resistance_isolated_006
+      - measurement_diode_test_008
+  - block_id: power_bridge_semiconductors
+    name: "Leistungsendstufe (H-Brücke / 3-Phasen-MOSFET- oder IGBT-Brücke)"
+    role: >
+      Schaltet die Motorspulen verlustarm zwischen DC-Bus (+) und Leistungs-GND
+      und führt den induktiven Freilaufstrom über Body- oder Freilaufdioden ab.
+    typical_components:
+      - "Leistungs-MOSFETs oder IGBTs (einzeln oder parallel geschaltete Bänke)"
+      - "Kühlkörper, Wärmeleitpads/-paste und ggf. Isolierscheiben"
+      - "Snubber-Netzwerke oder TVS-Schutzdioden"
+    interfaces:
+      - "DC-Bus (+) und Leistungs-GND (über Strommessshunt)"
+      - "Gate-Ansteuerung von der Treiberstufe"
+      - "Phasenausgänge (M+/M- bzw. U/V/W) zum Motor"
+    typical_faults:
+      - "Drain-Source-Kurzschluss (Legierung) durch Überstrom, SOA-Verletzung oder Übertemperatur"
+      - "Gate-Oxid-Durchbruch (zieht Treiberausgang auf Kurzschluss)"
+      - "Ungleichmäßige Stromaufteilung in parallelen MOSFET-Bänken"
+      - "Thermische Überlastung durch gealterte Wärmeleitverbindung oder blockierten Motor"
+    first_measurements:
+      - measurement_hv_discharge_verify_014
+      - measurement_mosfet_static_011
+      - measurement_diode_test_008
+  - block_id: current_sensing_and_protection
+    name: "Strommessung (Shunt/Verstärker) und Schutzschaltungen"
+    role: >
+      Erfasst den Phasen- oder Zwischenkreisstrom über niederohmige Shunts
+      (mit Kelvin-Abgriff) oder Hall-Stromsensoren zur Stromregelung und
+      schnellen Überstromabschaltung (OCP) sowie Temperaturüberwachung (NTC).
+    typical_components:
+      - "Niederohmiger Leistungsshunt (Milliohm-Bereich) mit Kelvin-Leiterbahnen"
+      - "Strommessverstärker (Current-Sense Amplifier / OpAmp) und Komparator"
+      - "NTC-Temperatursensor am Kühlkörper"
+    interfaces:
+      - "Im Low-Side-Source-Pfad oder in den Motorphasen"
+      - "Analog- und Komparator-Ausgang an MCU und Gate-Treiber-Fault-Eingang"
+    typical_faults:
+      - "Unterbrochener oder hochohmig verbrannter Strommessshunt (kein Motorstrompfad oder dauerhafter OCP-Alarm)"
+      - "Defekter Strommessverstärker (falsche Ruhespannung -> ständige Überstrom-Sperre)"
+      - "Unterbrochener oder kurzgeschlossener NTC (falsche Übertemperaturabschaltung)"
+    first_measurements:
+      - measurement_resistance_isolated_006
+      - measurement_dc_voltage_rail_001
+      - measurement_voltage_drop_003
+  - block_id: motor_and_feedback_sensors
+    name: "Motorwicklungen, Anschlüsse und Lage-/Drehzahlrückmeldung"
+    role: >
+      Wandelt die geschaltete elektrische Leistung in mechanisches Drehmoment um
+      und liefert bei sensorgesteuerten BLDC-Antrieben Rotorpositionssignale
+      (Hall-Sensoren, Encoder) an die Steuerlogik.
+    typical_components:
+      - "DC-Bürstenmotor oder 3-Phasen-BLDC-Statorwicklungen"
+      - "Hochstrom-Steckverbinder / Schraubklemmen"
+      - "Hall-Sensoren (H1/H2/H3) mit Pull-up-Widerständen oder optischer/magnetischer Encoder"
+    interfaces:
+      - "Phasenanschlüsse M+/M- bzw. U/V/W"
+      - "Sensorversorgung und Signalleitungen zur Steuerlogik"
+    typical_faults:
+      - "Wicklungsunterbrechung, Wicklungsschluss oder Masseschluss am Motor"
+      - "Verbrannte Steckkontakte an den Motorphasen (hoher Übergangswiderstand)"
+      - "Defekter Hall-Sensor oder fehlende Hall-Versorgung (BLDC zuckt nur oder startet nicht)"
+    first_measurements:
+      - measurement_resistance_isolated_006
+      - measurement_dc_voltage_rail_001
+      - measurement_voltage_drop_003
+signal_and_power_flow:
+  - "Leistungsquelle -> Sicherung -> Zwischenkreiskondensatoren (+V_BUS) -> Leistungs-Halbbrücken -> Motorphasen -> Shunt -> Leistungs-GND."
+  - "+V_BUS -> Hilfsversorgung -> +V_DRV (Gate-Treiber) und +V_LOGIC (Steuerlogik & Sensoren)."
+  - "Sollwert + Hall-/Encoder-Rückmeldung + Strom-/Temperatursignale -> Steuerlogik -> PWM + Enable."
+  - "PWM + Enable -> Gate-Treiber (+ Bootstrap für High-Side) -> Gate-Widerstände -> Leistungs-MOSFETs/IGBTs."
+  - "Phasen-/Busstrom über Shunt -> Current-Sense-Verstärker -> Schutzabschaltung (OCP) & Stromregelung in der Steuerlogik."
+related_cases:
+  - motor_controller_no_output_001
+source_references:
+  - SRC-AN-INFINEON-MOSFET
+  - SRC-GH-EMERSONEIMS
+  - SRC-AN-TI-SBVA094
+  - SRC-STD-IEC61010-FLUKE
+  - SRC-GH-BDFIX

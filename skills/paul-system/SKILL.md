@@ -11,9 +11,10 @@ flowchart TD
     R --> T{"Welches System läuft?"}
     T -->|"Antigravity"| A1["Adapter: antigravity.md"]
     T -->|"Qoder / QBot"| A2["Adapter: qoder-qbot.md"]
-    T -->|"OpenCode"| A3["Adapter: opencode.md"]
-    T -->|"Web-Chat / Mobile"| A4["Adapter: web-chat.md"]
-    A1 & A2 & A3 & A4 --> M["Ausführung nach Weiche (Umgebung x Thema)"]
+    T -->|"Codex"| A3["Adapter: codex.md"]
+    T -->|"OpenCode"| A4["Adapter: opencode.md"]
+    T -->|"Web-Chat / Mobile"| A5["Adapter: web-chat.md"]
+    A1 & A2 & A3 & A4 & A5 --> M["Ausführung nach Weiche (Umgebung x Thema)"]
 ```
 
 ## Overview
@@ -34,6 +35,7 @@ Dieser Meta-Skill bündelt Pauls systemneutrale Grundregeln (`PAUL-SYSTEM.md`) u
 2. **Passenden System-Adapter laden:**
    - **Google Antigravity:** `references/adapters/antigravity.md`
    - **Qoder / Qoder Mobile / QBot:** `references/adapters/qoder-qbot.md`
+   - **OpenAI Codex:** `references/adapters/codex.md`
    - **OpenCode:** `references/adapters/opencode.md`
    - **Web-Chatbots ohne lokalen Dateizugriff:** `references/adapters/web-chat.md`
 3. **Vorrang & Weiche einhalten:**

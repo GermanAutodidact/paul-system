@@ -1,0 +1,125 @@
+architecture_id: arch_mcu_control_board
+title: "Mikrocontroller-Steuerplatine und elektronisches Mess-/Steuermodul"
+device_category: measurement_devices
+status: verified
+summary: >
+  Funktionale Architektur einer mehrstufig versorgten Mikrocontroller-Steuerplatine
+  (z. B. Messgerät, Industriesteuerung, Hausgeräte-Mainboard) mit Eingangsschutz,
+  kaskadierten DC/DC- und LDO-Versorgungsschienen (Power Tree), Takt-/Reset-System,
+  Mikrocontroller/SoC, Ein-/Ausgangs-Peripherie und Schnittstellen.
+safety_zones:
+  - zone: "Kleinspannungs-Logik- und Messplatine"
+    hazard_level: low_voltage_dc
+    precautions:
+      - "ESD-geschützter Arbeitsplatz (Matte, Armband) vor dem Handhaben von CMOS-/MCU-Baugruppen."
+      - "Bei Erstinbetriebnahme nach Kurzschlussverdacht strombegrenztes Labornetzteil einsetzen, um Folgeschäden an Leiterbahnen und ICs zu verhindern."
+      - "Fremdspannungen über angeschlossene Schnittstellen (USB, Programmieradapter, externe Sensorik) vor stromlosen Widerstandsmessungen vollständig trennen."
+  - zone: "Optionale Relais-, Triac- oder Schnittstellen-Übergänge zu Netz-/Fremdspannung"
+    hazard_level: mixed_energy
+    precautions:
+      - "Falls die Steuerplatine Relais oder Optokoppler zur Schaltung externer Netz- oder Lastkreise trägt, diese Lastkreise vor Arbeiten an der Steuerlogik sicher allpolig trennen."
+functional_blocks:
+  - block_id: input_protection_and_power_entry
+    name: "Spannungseingang, Sicherung, Verpolungs- und TVS-Schutz"
+    role: >
+      Nimmt die primäre Gleichspannung auf (z. B. externes Netzteil, Akku oder
+      Systembus) und schützt nachgelagerte Wandler gegen Überstrom, Verpolung
+      und Überspannungstransienten.
+    typical_components:
+      - "Steckverbinder / Klemmenblock"
+      - "SMD-Sicherung oder rückstellende PTC-Sicherung"
+      - "TVS-Schutzdiode und Verpolungsschutzdiode / Schutz-MOSFET"
+      - "Eingangs-LC-Filter und Stützkondensatoren"
+    interfaces:
+      - "Externe DC-Versorgung (+V_IN / GND)"
+      - "Geschützte Rohschiene (+V_PROT) zum Power Tree"
+    typical_faults:
+      - "Kurzgeschlossene TVS-Diode nach Überspannung oder Verpolung (löst Eingangssicherung aus)"
+      - "Ausgelöste SMD-Sicherung oder hochohmig gealterte PTC-Sicherung"
+      - "Gebrochene Lötstellen an der Eingangsbuchse"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_continuity_007
+      - measurement_diode_test_008
+  - block_id: dc_dc_power_tree
+    name: "Versorgungsbaum (Power Tree: Buck-Wandler, LDOs, Power-Sequencing)"
+    role: >
+      Wandelt die Rohspannung stufenweise in die schaltungsspezifischen
+      Betriebsschienen (z. B. Hilfs-, I/O-, Analog- und Core-Schiene; exakte
+      Nennwerte stets aus Schaltplan/Reglerdatenblatt bestimmen, niemals raten!).
+    typical_components:
+      - "Synchron- oder Asynchron-Buck-Wandler-ICs mit Leistungsinduktivitäten"
+      - "Linearregler (LDO) für rauscharme Teilbereiche"
+      - "Feedback-Spannungsteiler, Enable-Netzwerke und Power-Good-Signale"
+      - "Keramik- (MLCC) und Elektrolyt-Ausgangskondensatoren"
+    interfaces:
+      - "Eingang: +V_PROT"
+      - "Ausgänge: definierte Zwischen- und Ziel-Versorgungsschienen (z. B. Rail A, Rail B, Core-Rail)"
+    typical_faults:
+      - "Defekter/durchgeschlagener MLCC auf einer Ausgangsschiene (zieht Rail auf Kurzschluss)"
+      - "Ausgefallener Buck-Controller oder fehlendes Enable-Signal"
+      - "Unterbrochene Induktivität oder kalte Lötstelle am Feedback-Teiler"
+      - "LDO in thermischer Abschaltung wegen nachgelagerter Überlast"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_resistance_incircuit_005
+      - measurement_dc_current_series_004
+      - measurement_ripple_oscilloscope_012
+  - block_id: mcu_clock_and_reset
+    name: "Mikrocontroller/SoC, Reset-Überwachung und Taktgeber"
+    role: >
+      Führt die Gerätefirmware aus, verarbeitet Mess- und Steuersignale und
+      benötigt zum Anlauf saubere Versorgungsschienen, ein freigegebenes
+      Reset-Signal sowie einen stabilen Takt.
+    typical_components:
+      - "Mikrocontroller (MCU) oder System-on-Chip (SoC)"
+      - "Quarz / Oszillator mit Lastkondensatoren"
+      - "Reset-Supervisor-IC oder RC-Reset-Netzwerk"
+      - "Lokale MLCC-Abblockkondensatoren an jedem VDD/VDDA-Pin"
+    interfaces:
+      - "Versorgungsschienen (Core/I/O/Analog) und GND"
+      - "Reset-, Takt-, Debug- (SWD/JTAG) und Peripherie-Signalleitungen"
+    typical_faults:
+      - "Kurzschluss innerhalb der MCU nach ESD- oder Überspannungsereignis"
+      - "Dauerhaft aktives Reset-Signal (z. B. wegen fehlendem Power-Good oder defektem Supervisor)"
+      - "Nicht anschwingender Quarz oder fehlende Analog-Referenzspannung VDDA"
+      - "Niedriger regulärer Core-Widerstand (oft fälschlich als Kurzschluss fehlinterpretiert!)"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_resistance_incircuit_005
+      - measurement_diode_test_008
+  - block_id: analog_and_digital_io_peripherals
+    name: "Ein-/Ausgangs-Peripherie, Treiber, Sensoren und Schnittstellen"
+    role: >
+      Verbindet die MCU über Pegelwandler, Schutzbeschaltungen, Relais-/Transistor-
+      Treiber, ADCs oder Bus-Transceiver (I2C, SPI, UART, CAN, RS-485) mit
+      externen Sensoren, Aktoren und Bedienelementen.
+    typical_components:
+      - "Schnittstellen-Transceiver und ESD-Schutzarrays"
+      - "Pull-up-/Pull-down-Widerstände und Pegelwandler"
+      - "Low-Side-Treibertransistoren, Optokoppler oder Relaisstufen"
+    interfaces:
+      - "MCU-GPIOs und Kommunikationsbusse"
+      - "Externe Steckverbinder zu Sensoren, Displays und Aktoren"
+    typical_faults:
+      - "Defekter Bus-Transceiver oder ESD-Diode zieht Kommunikationsleitung oder Versorgungsschiene auf GND"
+      - "Korrodierte Steckverbinder oder unterbrochene Pull-up-Widerstände"
+      - "Durchgeschlagener Ausgangstreiber nach externer Fehlbeschaltung"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_diode_test_008
+      - measurement_continuity_007
+signal_and_power_flow:
+  - "Externe Quelle (+V_IN) -> Sicherung, Verpolungs- & TVS-Schutz -> +V_PROT."
+  - "+V_PROT -> Primär-Buck-Wandler -> Zwischenschiene -> nachgelagerte LDOs/Buck-Stufen (Power Tree inkl. Enable/Power-Good-Kette)."
+  - "Stabile Versorgungsschienen -> Reset-Supervisor gibt Reset frei + Taktgeber schwingt an -> MCU startet Firmware."
+  - "MCU <-> Peripherie-Busse, Treiber und Schnittstellen <-> Sensoren, Aktoren und Bedienelemente."
+related_cases:
+  - control_board_missing_rail_001
+  - pcb_low_rail_resistance_001
+source_references:
+  - SRC-GH-CIRCUITLENS
+  - SRC-GH-DEADBOARD
+  - SRC-GH-BDFIX
+  - SRC-AN-TI-SBVA094
+  - SRC-STD-IEC61010-FLUKE

@@ -1,0 +1,182 @@
+architecture_id: arch_smps_flyback
+title: "Sperrwandler-Schaltnetzteil (Flyback SMPS, netzgespeist)"
+device_category: power_supplies
+status: verified
+summary: >
+  Funktionale Architektur eines galvanisch getrennten netzgespeisten
+  Sperrwandler-Schaltnetzteils (Flyback SMPS) mit Primärseite (Netzspannung/HV-DC),
+  Isolationsbarriere (Transformator, Optokoppler, Y-Kondensator) und
+  geregelter Sekundärseite (Schutzkleinspannung).
+safety_zones:
+  - zone: "Primärseite (Netzeingang, Gleichrichter, Zwischenkreis, Schalt-MOSFET, PWM-Controller)"
+    hazard_level: mains_high_voltage
+    precautions:
+      - "Lebensgefährliche Netzspannung (z. B. 230 V AC) und bis zu ~325–400 V DC am Zwischenkreiskondensator (je nach Netz und PFC)."
+      - "Vor jeder widerstands-, dioden- oder bauteilbezogenen Prüfung allpolig vom Netz trennen, Zwischenkreiskondensator über geeigneten Leistungswiderstand entladen und Spannungsfreiheit mit V DC verifizieren (measurement_hv_discharge_verify_014)."
+      - "Primär-GND (HOT) niemals mit Sekundär-GND (COLD) oder PE-bezogener Oszilloskop-Tastkopfmasse verbinden."
+      - "Live-Messungen im Primärkreis nur durch qualifiziertes Fachpersonal mit geeignetem CAT-II/III-DMM bzw. Differenzialtastkopf."
+  - zone: "Isolationsbarriere (Transformator, Optokoppler, Y-Entstörkondensator)"
+    hazard_level: mixed_energy
+    precautions:
+      - "Luft- und Kriechstrecken sowie Sicherheitsbauteile (X-/Y-Kondensatoren, Optokoppler) niemals durch nicht zertifizierte Bauteile ersetzen."
+      - "Isolationsschlitze und Platinenoberfläche frei von Flussmittelrückständen, Staub und Feuchtigkeit halten."
+  - zone: "Sekundärseite (Sekundärgleichrichtung, Ausgangsfilter, Referenz/Feedback)"
+    hazard_level: low_voltage_dc
+    precautions:
+      - "Auch bei typischer Schutzkleinspannung (SELV) Kurzschlussgefahr durch Messspitzen an niederohmigen Ausgangskondensatoren beachten."
+      - "Bei unbekanntem oder defektem Netzteil Isolationsfehler zur Primärseite nicht ungeprüft ausschließen."
+functional_blocks:
+  - block_id: mains_input_protection_emi
+    name: "Netzeingang, Schutzbeschaltung und EMI-Filter"
+    role: >
+      Führt die Netzwechselspannung sicher zu, schützt gegen Überstrom und
+      Transienten (Sicherung, Varistor/MOV, Einschaltstrombegrenzer/NTC) und
+      dämpft leitungsgebundene Störungen (X-/Y-Kondensatoren, Gleichtaktdrossel).
+    typical_components:
+      - "Netzsicherung (träge/flink gemäß Hersteller-Spezifikation)"
+      - "NTC-Einschaltstrombegrenzer"
+      - "Varistor (MOV) als Überspannungsschutz"
+      - "X2- und Y1/Y2-Entstörkondensatoren"
+      - "Gleichtaktdrossel (Common-Mode Choke)"
+    interfaces:
+      - "Netzeingang L/N (optional PE)"
+      - "Gefilterte AC-Zuleitung zum Brückengleichrichter"
+    typical_faults:
+      - "Ausgelöste Netzsicherung (meist Folgeschaden eines Primärkurzschlusses)"
+      - "Thermisch zerstörter oder hochohmiger NTC"
+      - "Durchgebrannter MOV nach Netzüberspannung"
+      - "Kalte Lötstellen oder unterbrochene Wicklung an der Gleichtaktdrossel"
+    first_measurements:
+      - measurement_hv_discharge_verify_014
+      - measurement_continuity_007
+      - measurement_ac_voltage_input_002
+  - block_id: primary_rectifier_bulk_bus
+    name: "Primärgleichrichtung und Zwischenkreiskondensator"
+    role: >
+      Richtet die Netzwechselspannung über eine Vollwellen-Diodenbrücke gleich
+      und glättet sie am Zwischenkreiskondensator zu einer hohen Gleichspannung
+      (U_DC ≈ √2 · U_AC_rms im Leerlauf, schaltungs- und netzabhängig).
+    typical_components:
+      - "Brückengleichrichter (integriert oder vier Einzeldioden)"
+      - "Hochvolt-Elektrolytkondensator (Bulk-Elko, z. B. 400 V / 450 V Nennspannung je nach Gerät)"
+      - "Entladewiderstand (Bleeder Resistor, falls bestückt)"
+    interfaces:
+      - "AC-Eingang vom EMI-Filter"
+      - "HV-DC-Bus (+) und Primär-GND (-) zu Transformator-Primärwicklung und Schaltstufe"
+    typical_faults:
+      - "Kurzgeschlossene Diode im Brückengleichrichter (löst Netzsicherung aus)"
+      - "Ausgetrockneter Bulk-Elko (hoher ESR, Kapazitätsverlust -> Spannungseinbruch unter Last, Brummen)"
+      - "Unterbrochener Entladewiderstand (gefährliche Restladung bleibt lange stehen)"
+    first_measurements:
+      - measurement_hv_discharge_verify_014
+      - measurement_diode_test_008
+      - measurement_esr_010
+      - measurement_capacitance_009
+  - block_id: primary_pwm_and_power_switch
+    name: "PWM-Controller, Anlaufversorgung, Schalt-MOSFET und Snubber"
+    role: >
+      Taktet die Primärwicklung des Sperrwandler-Transformators hochfrequent,
+      überwacht den Primärstrom über einen Source-Shunt (Current-Mode-Regelung),
+      begrenzt Abschaltspannungsspitzen (RCD-Snubber) und versorgt den
+      Controller nach dem Anlauf aus einer Hilfswicklung (Aux/VCC).
+    typical_components:
+      - "PWM-Controller-IC (oder integrierter Power-Switch)"
+      - "Hochvolt-Leistungs-MOSFET"
+      - "Gate-Vorwiderstand (R_G) und Source-Strommesswiderstand (R_CS)"
+      - "Anlaufwiderstand (Start-up Resistor) und VCC-Stützelko"
+      - "RCD-Snubber (Widerstand, Hochvolt-Kondensator, schnelle Diode)"
+    interfaces:
+      - "HV-DC-Bus über Transformator-Primärwicklung an Drain"
+      - "Hilfswicklung (Aux) -> Gleichrichterdiode -> VCC-Elko"
+      - "Feedback-Signal vom Optokoppler-Fototransistor an FB-Pin"
+    typical_faults:
+      - "Drain-Source- oder Gate-Oxid-Kurzschluss des Leistungs-MOSFETs"
+      - "Hochohmiger oder unterbrochener Anlaufwiderstand (kein Start)"
+      - "Ausgetrockneter VCC-Hilfselko (periodisches Anlaufen / Hiccup-Modus)"
+      - "Unterbrochener Strommesswiderstand R_CS oder beschädigter Gate-Widerstand nach MOSFET-Ausfall"
+      - "Defekte Snubber-Diode (Überspannung zerstört Schalt-MOSFET erneut)"
+    first_measurements:
+      - measurement_hv_discharge_verify_014
+      - measurement_mosfet_static_011
+      - measurement_resistance_isolated_006
+      - measurement_esr_010
+  - block_id: flyback_transformer_isolation
+    name: "Sperrwandler-Transformator (Energiespeicher und galvanische Trennung)"
+    role: >
+      Speichert während der Einschaltphase des Primärschalters magnetische
+      Energie im Luftspalt-Kern und gibt sie in der Sperrphase galvanisch
+      getrennt an die Sekundär- und Hilfswicklung ab.
+    typical_components:
+      - "Ferritkern-Sperrwandlertransformator mit Primär-, Hilfs- und Sekundärwicklungen"
+    interfaces:
+      - "Primärwicklung zwischen HV-DC (+) und Schalt-MOSFET Drain"
+      - "Hilfswicklung zur Controller-VCC-Versorgung"
+      - "Sekundärwicklung(en) zur Sekundärgleichrichtung"
+    typical_faults:
+      - "Gebrochene Lötstellen an schweren Transformator-Pins (mechanischer/thermischer Stress)"
+      - "Unterbrochene Hilfs- oder Primärwicklung"
+      - "Windungsschluss (selten, aber verursacht sofortige Überstromabschaltung)"
+    first_measurements:
+      - measurement_hv_discharge_verify_014
+      - measurement_continuity_007
+      - measurement_resistance_isolated_006
+  - block_id: secondary_rectifier_output_filter
+    name: "Sekundärgleichrichtung und Ausgangsfilter"
+    role: >
+      Richtet die gepulste Sekundärspannung über schnelle Schottky- oder
+      Fast-Recovery-Dioden gleich und glättet sie mittels Low-ESR-Ausgangselkos
+      und optionaler LC-Siebstufe zu einer stabilen Ausgangsgleichspannung.
+    typical_components:
+      - "Schottky-Doppeldioden oder schnelle Gleichrichterdioden"
+      - "Low-ESR-Elektrolytkondensatoren"
+      - "Ausgangsdrossel (Pi-Filter) und Keramik-Entkoppelkondensatoren"
+      - "Grundlastwiderstand (Preload/Bleeder)"
+    interfaces:
+      - "Sekundärwicklung des Transformators"
+      - "Ausgangsklemmen (+V_OUT / Sekundär-GND) und Abgriff für Feedback-Teiler"
+    typical_faults:
+      - "Kurzgeschlossene Sekundär-Schottky-Diode (Netzteil geht in Hiccup oder zeigt 0 V)"
+      - "Gealterte Ausgangselkos mit stark erhöhtem ESR (hoher Ripple, Instabilität, Startprobleme)"
+      - "Kalte Lötstellen an hochstromführenden Dioden- oder Ausgangsbuchsenpins"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_diode_test_008
+      - measurement_esr_010
+      - measurement_ripple_oscilloscope_012
+  - block_id: feedback_regulation_loop
+    name: "Spannungsreferenz, Fehlerverstärker und Optokoppler-Rückkopplung"
+    role: >
+      Erfasst die Ausgangsspannung über einen Präzisions-Spannungsteiler,
+      vergleicht sie mit einer internen Referenz (z. B. Shunt-Regler wie TL431
+      gemäß Schaltung) und überträgt das Regelsignal galvanisch getrennt per
+      Optokoppler an den Primär-PWM-Controller.
+    typical_components:
+      - "Einstellbare Spannungsreferenz / Shunt-Regler (z. B. TL431-Typ, bauteilabhängig)"
+      - "Optokoppler (LED sekundär, Fototransistor primär)"
+      - "Feedback-Spannungsteiler und RC-Kompensationsnetzwerk"
+    interfaces:
+      - "Sekundäre Ausgangsschiene (+V_OUT und Sekundär-GND)"
+      - "Primärer FB-/COMP-Eingang des PWM-Controllers"
+    typical_faults:
+      - "Gealterter Optokoppler (sinkender CTR -> Regelinstabilität oder Überspannung)"
+      - "Gedrifteter Feedback-Teilerwiderstand (falsche Ausgangsspannung)"
+      - "Defekter Shunt-Regler (Ausgangsspannung bricht ein oder läuft gegen OVP)"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_diode_test_008
+      - measurement_resistance_isolated_006
+signal_and_power_flow:
+  - "Netzeingang (AC) -> Sicherung, NTC, MOV & EMI-Filter -> Primär-Brückengleichrichter -> Zwischenkreiskondensator (HV-DC)."
+  - "HV-DC -> Transformator-Primärwicklung -> Schalt-MOSFET -> Source-Strommessshunt -> Primär-GND."
+  - "Anlaufpfad (Start-up) -> PWM-Controller VCC -> Gate-Ansteuerung -> Schaltbetrieb -> Hilfswicklung übernimmt dauerhafte VCC-Versorgung."
+  - "Transformator-Sekundärwicklung -> Sekundär-Gleichrichterdiode -> Low-ESR-Ausgangsfilter -> Ausgangsschiene (+V_OUT / Sekundär-GND)."
+  - "Rückkopplungspfad: +V_OUT -> Spannungsteiler -> Shunt-Regler/Referenz -> Optokoppler (galvanische Trennung) -> PWM-Controller FB-Pin."
+related_cases:
+  - smps_no_output_001
+source_references:
+  - SRC-GH-SMPS-GUIDE
+  - SRC-AN-MICROCHIP-AN27
+  - SRC-AN-ADI-SMPS-LAB
+  - SRC-AN-ADI-AN1144
+  - SRC-AN-INFINEON-MOSFET
+  - SRC-STD-IEC61010-FLUKE

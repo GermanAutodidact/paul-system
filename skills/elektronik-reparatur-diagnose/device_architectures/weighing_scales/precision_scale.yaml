@@ -1,0 +1,165 @@
+architecture_id: arch_precision_scale
+title: "Elektronische Feinwaage (Wägezelle, Messverstärker, ADC, MCU, Display)"
+device_category: weighing_scales
+status: verified
+summary: >
+  Funktionale Architektur einer batterie- oder steckernetzteilgespeisten
+  elektronischen Feinwaage mit Energieversorgung, Spannungsregelung (getrennte
+  Analog-/Digitaldomäne), Dehnungsmessstreifen-Wägezelle in Wheatstone-Vollbrücke,
+  Instrumentenverstärker/Delta-Sigma-ADC, Mikrocontroller, Display und Tastenfeld.
+safety_zones:
+  - zone: "Gesamte Waagenelektronik bei Batterie- oder SELV-Steckernetzteilbetrieb"
+    hazard_level: low_voltage_dc
+    precautions:
+      - "ESD-Schutz beim Berühren von Mikrocontroller, ADC und hochohmigen Wägezellen-Signalleitungen beachten."
+      - "Bei externem Steckernetzteil zunächst dessen galvanisch getrennte Niederspannungsausgabe prüfen; das Steckernetzteil selbst nicht ohne HV-Qualifikation öffnen."
+      - "Mechanische Überlastung oder Verbiegung der Wägezelle während geöffneter Gehäusediagnose strikt vermeiden."
+functional_blocks:
+  - block_id: power_input_and_switch
+    name: "Energieversorgung, Eingangsschutz und Ein-/Ausschalter"
+    role: >
+      Führt Batterie- oder DC-Hohlstecker-Spannung zu, schützt gegen Verpolung
+      und Überstrom und schaltet die Hauptversorgung mechanisch oder per
+      Soft-Power-MOSFET/Taster zu.
+    typical_components:
+      - "Batteriefachkontakte / DC-Hohlsteckerbuchse (oft mit Schaltkontakt)"
+      - "Verpolungsschutzdiode oder P-Kanal-MOSFET"
+      - "Eingangssicherung oder Polyfuse (PTC)"
+      - "Mechanischer Schiebeschalter oder Ein-/Aus-Taster mit Selbsthalteschaltung"
+    interfaces:
+      - "Batterie/Netzteil (+V_IN / GND)"
+      - "Geschaltete Rohversorgung (+V_RAW) an die Spannungsregler"
+    typical_faults:
+      - "Korrodierte Batteriekontakte durch ausgelaufene Zellen (hoher Übergangswiderstand)"
+      - "Defekter oder oxidierter Schaltkontakt in der DC-Buchse"
+      - "Unterbrochene Eingangssicherung oder defekte Verpolungsschutzdiode"
+      - "Oxidierter Ein-/Ausschalter oder gebrochene Lötstelle an der DC-Buchse"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_voltage_drop_003
+      - measurement_continuity_007
+  - block_id: voltage_regulation_domains
+    name: "Spannungsregelung (Digitalversorgung DVDD und rauscharme Analog-/Erregerversorgung AVDD)"
+    role: >
+      Erzeugt aus der Rohspannung stabile, gerätespezifische Betriebsspannungen
+      für Logik/Display sowie eine besonders rauscharme, driftarme Referenz- und
+      Erregerspannung für Wägezelle und ADC.
+    typical_components:
+      - "Linearregler (LDO) oder Aufwärts-/Abwärtswandler (Buck/Boost je nach Modell)"
+      - "Rauscharmer Analog-LDO oder integrierte ADC-Regelstufe für Erregerspannung (E+)"
+      - "Eingangs-, Ausgangs- und Entkoppelkondensatoren (MLCC/Elko)"
+      - "Ferritperle oder Filterwiderstand zwischen Analog- und Digitalmasse/-versorgung"
+    interfaces:
+      - "Eingang: +V_RAW vom Eingangsschutz"
+      - "Ausgänge: gerätespezifische Digital-Rail (DVDD) und Analog-/Erreger-Rail (AVDD/V_EXC)"
+    typical_faults:
+      - "Defekter oder abgeschalteter LDO (kein Ausgang oder starker Spannungseinbruch)"
+      - "Kurzgeschlossener Keramik-Entkoppelkondensator auf der Sekundärschiene"
+      - "Erhöhter ESR bzw. Rauschen auf der Analogversorgung (verursacht springende Gewichtsanzeige)"
+      - "Kalte Lötstelle am Regler-Ausgangspin oder fehlendes Enable-Signal"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_resistance_incircuit_005
+      - measurement_ripple_oscilloscope_012
+  - block_id: load_cell_wheatstone_bridge
+    name: "Wägezelle und Dehnungsmessstreifen-Vollbrücke (Wheatstone-Brücke)"
+    role: >
+      Wandelt die mechanische Gewichtskraft über vier gedehnte/gestauchte
+      Dehnungsmessstreifen in eine zur Erregerspannung proportionale
+      differenzielle Millivoltspannung (typisch einige mV Vollausschlag,
+      datenblattabhängig).
+    typical_components:
+      - "Biegebalken- oder Plattform-Wägezelle mit 4 DMS-Elementen"
+      - "4-Leiter- oder 6-Leiter-Anschlusskabel (E+, E-, S+, S-, optional Sense+/Sense-)"
+      - "Schirmung und ESD-/EMV-Eingangsfilter (RC-Glied auf der Platine)"
+    interfaces:
+      - "Erregungseingang E+ / E- von der Analogversorgung"
+      - "Differenzieller Messausgang S+ / S- zum Messverstärker/ADC"
+    typical_faults:
+      - "Kabelbruch oder kalte Lötstelle an den dünnen Wägezellen-Litzen"
+      - "Feuchtigkeit oder Isolationsfehler am DMS-Träger (starke Drift)"
+      - "Mechanische Überlastung / plastische Verformung (bleibender Nullpunkt-Offset)"
+      - "Unterbrochener oder asymmetrisch gedrifteter Brückenzweig"
+    first_measurements:
+      - measurement_load_cell_bridge_013
+      - measurement_resistance_isolated_006
+      - measurement_continuity_007
+  - block_id: instrumentation_amp_and_adc
+    name: "Messverstärker (PGA/INA) und hochauflösender Analog-Digital-Wandler (ADC)"
+    role: >
+      Verstärkt das winzige Differenzsignal (S+ / S-) rauscharm und
+      ratiometrisch zur Erregerspannung und digitalisiert es (häufig 24-Bit
+      Delta-Sigma-ADC wie HX711-Klasse oder im Waagen-ASIC integriert).
+    typical_components:
+      - "Instrumentenverstärker / programmierbarer Verstärker (PGA)"
+      - "Hochauflösender Sigma-Delta-ADC (diskret oder im SoC/ASIC integriert)"
+      - "Differenz- und Gleichtakt-Filterkondensatoren, Referenz-Stützkondensator"
+    interfaces:
+      - "Analogeingang S+ / S- sowie Referenz/Erregung AVDD/VREF"
+      - "Digitale Schnittstelle (z. B. Takt/Daten, SPI oder I2C) zum Mikrocontroller"
+    typical_faults:
+      - "Fehlende Analogversorgung AVDD oder defekter externer Referenz-Stützkondensator"
+      - "Kalte Lötstelle am Analog-Eingang oder an Daten-/Taktleitungen"
+      - "Leckströme durch Flussmittelreste/Korrosion im hochohmigen Eingangskreis"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_load_cell_bridge_013
+      - measurement_resistance_incircuit_005
+  - block_id: mcu_control_and_calibration
+    name: "Mikrocontroller, Taktgebung, Reset und Kalibrierspeicher"
+    role: >
+      Steuert Power-Management, liest den ADC zyklisch aus, wendet
+      Tara-/Kalibrierdaten (EEPROM/Flash) und Filteralgorithmen an, wertet
+      Tasten aus und treibt die Anzeige an.
+    typical_components:
+      - "Mikrocontroller oder dedizierter Waagen-Controller (oft auch als COB/Blob)"
+      - "Quarz / Keramikresonator (falls extern bestückt) und Reset-Netzwerk"
+      - "Externes EEPROM oder interner nichtflüchtiger Kalibrierspeicher"
+    interfaces:
+      - "Digitalversorgung DVDD / GND"
+      - "ADC-Datenschnittstelle, Tastenmatrix, Display-Ansteuerung"
+    typical_faults:
+      - "Fehlende oder eingebrochene Versorgungsspannung / klemmender Reset"
+      - "Defekter Quarz oder korrodierte Leiterbahnen rund um den Controller"
+      - "Kurzschluss in einem MCU-I/O-Pin (zieht Versorgungsschiene herunter)"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_resistance_incircuit_005
+      - measurement_diode_test_008
+  - block_id: display_backlight_and_keypad
+    name: "Display (LCD/LED), Hintergrundbeleuchtung und Bedienelemente"
+    role: >
+      Visualisiert Messwert, Einheit und Statussymbole (oft direkt über
+      Zebra-/Elastomerverbinder oder Flachbandkabel angebunden) und erfasst
+      Benutzereingaben (On/Off, Tara, Mode/Unit, Cal).
+    typical_components:
+      - "Segment-LCD (mit Leitgummi/Elastomerstreifen) oder OLED/LED-Modul"
+      - "Hintergrundbeleuchtungs-LEDs mit Vorwiderstand/Treibertransistor"
+      - "Folientastatur oder Kurzhubtaster"
+    interfaces:
+      - "Display-Segmente/COM-Leitungen oder serieller Bus (I2C/SPI) vom Controller"
+      - "Versorgung für Backlight/Display-Treiber, Tasten-GPIOs"
+    typical_faults:
+      - "Verschmutzter oder druckloser Elastomerverbinder (fehlende Segmente, schwacher Kontrast)"
+      - "Defekte Hintergrundbeleuchtung (Display wirkt dunkel, Segmente bei Schräglicht aber ggf. sichtbar!)"
+      - "Dauerhaft klemmender Taster (blockiert Einschalten oder Kalibriermodus)"
+      - "Gebrochenes Flachbandkabel oder Glasbruch am LCD"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_continuity_007
+      - measurement_diode_test_008
+signal_and_power_flow:
+  - "Batterie/Steckernetzteil -> Eingangsschutz & Ein-/Ausschalter -> +V_RAW."
+  - "+V_RAW -> Spannungsregler -> Digital-Rail (DVDD für MCU/Display) und rauscharme Analog-/Erreger-Rail (AVDD/V_EXC für Wägezelle & ADC)."
+  - "Wägezelle (gespeist durch E+/E-) -> mechanische Dehnung -> differenzielles mV-Signal (S+/S-) -> Eingangsfilter -> Messverstärker & ADC."
+  - "ADC -> digitaler Rohwert (Daten/Takt) -> Mikrocontroller (Tara, Filterung, Kalibrierfaktor) -> Display-Treiber & Anzeige."
+  - "Bedienelemente (On/Off, Tara, Unit) -> Mikrocontroller -> Steuerung von Anzeige, Backlight und Auto-Power-Off."
+related_cases:
+  - scale_display_dark_001
+  - sensor_unstable_reading_001
+source_references:
+  - SRC-AN-TI-SLYP163
+  - SRC-STD-HBM-WHEATSTONE
+  - SRC-GH-STRONGTRAK
+  - SRC-AN-TI-SBVA094
+  - SRC-GH-CIRCUITLENS

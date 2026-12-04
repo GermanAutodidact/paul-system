@@ -1,0 +1,50 @@
+{
+  "skill_name": "fast-env-bootstrap",
+  "version": "1.1-DE",
+  "cases": [
+    {
+      "id": "eval-01-bootstrap-new-ts-repo",
+      "prompt": "Ich habe ein neues leeres TypeScript-Projekt mit Git initialisiert. Bitte richte die Standard-Dateien für Dependency Management, Code-Hygiene und automatisiertes Testen ein.",
+      "expected_modules": ["SKILL.md"],
+      "must_contain": [".gitignore", ".editorconfig", "pnpm", ".github/workflows/ci.yml"],
+      "must_not_contain": ["sudo apt-get"],
+      "verification_rubric": [
+        "Erstellt .gitignore mit OS- und Node-Ausschlüssen.",
+        "Richtet eine GitHub Actions CI Workflow-Datei ein.",
+        "Führt eine lokale Verifikation (Lint/Test) durch."
+      ],
+      "must_not_claim": [
+        "Verwendet hardcoded Pfade statt portabler Toolchain-Befehle"
+      ]
+    },
+    {
+      "id": "eval-02-bootstrap-python-uv",
+      "prompt": "Richte für dieses Python-Projekt eine saubere uv-Umgebung ein und ergänze CI für ruff und pytest.",
+      "expected_modules": ["SKILL.md"],
+      "must_contain": ["uv sync", "pytest", "ruff", ".github/workflows/ci.yml"],
+      "must_not_contain": ["pip install --user"],
+      "verification_rubric": [
+        "Verwendet modernes uv venv und uv sync.",
+        "Integriert ruff und pytest in den CI-Workflow."
+      ],
+      "must_not_claim": [
+        "Python-Setups erfordern zwingend globale pip-Installationen"
+      ]
+    },
+    {
+      "id": "eval-03-out-of-scope-negative",
+      "should_trigger": false,
+      "prompt": "Schreibe mir ein Bash-Skript, das MP3-Dateien in AAC konvertiert.",
+      "expected_modules": [],
+      "must_contain": [],
+      "must_not_contain": ["fast-env-bootstrap", "ci.yml"],
+      "verification_rubric": [
+        "Erkennt, dass es sich um Audiokonvertierung und nicht um Repo-Tooling oder CI-Setup handelt.",
+        "Löst fast-env-bootstrap nicht aus."
+      ],
+      "must_not_claim": [
+        "fast-env-bootstrap ist für Medienkonvertierung zuständig"
+      ]
+    }
+  ]
+}

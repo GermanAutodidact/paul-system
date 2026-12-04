@@ -1,0 +1,273 @@
+case_id: vacuum_motor_no_start_001
+title: "Staubsauger: Motor startet nicht (Ausgelöste einmalige Thermosicherung am Motorgehäuse)"
+case_type: fictional_training_case
+status: verified
+device:
+  category: household_appliances
+  model: "Training-Bodenstaubsauger VC-1400 (Fiktives Schulungsmodell)"
+  board_designation: "VC1400-TRIAC-SIM"
+  hardware_revision: "Rev 1.2 (Simuliert)"
+  architecture_ref: arch_vacuum_cleaner
+symptom:
+  description: >
+    Beim Betätigen des Hauptschalters läuft der Staubsaugermotor überhaupt nicht
+    an; es ist weder ein Brummen noch ein Anlaufrucken wahrnehmbar.
+  onset_context: >
+    Laut fiktivem Anwenderbericht schaltete der Staubsauger nach rund 15 Minuten
+    Saugbetrieb bei stark gefülltem Staubbeutel plötzlich ab und ließ sich auch
+    nach mehrstündiger Abkühlzeit nicht wieder einschalten.
+observations:
+  - id: OBS-1
+    description: "Staubbeutel ist bis zum Anschlag mit feinem Bohrstaub gefüllt; der Motorschutzfilter ist nahezu luftundurchlässig zugesetzt."
+    observation_type: visual
+  - id: OBS-2
+    description: "Netzkabel weist an der Steckertülle keine äußeren Knickbrüche oder Quetschungen auf; Hauptschalter rastet mechanisch normal ein."
+    observation_type: visual
+  - id: OBS-3
+    description: "Am Motorgehäuse ist eine kleine axiale Thermosicherung TF1 (Aufdruck: 130 °C / 10 A / 250 V AC, gecrimpt in Serie zur Statorwicklung) montiert."
+    observation_type: visual
+  - id: OBS-4
+    description: "Kein verbrannter Geruch aus den Motorwicklungen; Lüfterrad lässt sich von Hand leicht und ohne Lagergeräusch drehen."
+    observation_type: olfactory
+architecture:
+  architecture_id: arch_vacuum_cleaner
+  known_blocks:
+    - "Netzkabel, Kabelaufroller mit Schleifkontakten und zweipoliger Hauptschalter SW1"
+    - "X2-Entstörkondensator und Triac-Phasenanschnitt-Regelplatine mit Schiebe-Potentiometer"
+    - "Einmalige thermische Schmelzsicherung TF1 (130 °C) in Serie zum Motor"
+    - "Universal-Reihenschlussmotor (Statorwicklungen, zwei Kohlebürsten, Kommutator, Anker)"
+  unknown_details:
+    - "Kein Herstellerschaltplan vorhanden; exakter Kaltwiderstand der Motorwicklungen laut Werksspezifikation ist nicht dokumentiert (Plausibilitätsprüfung über Nennleistung)."
+possible_causes:
+  - "Ausgelöste einmalige Thermosicherung TF1 infolge Überhitzung durch zugesetzte Filter/Beutel"
+  - "Unterbrechung im Netzkabel, an den Schleifkontakten des Kabelaufrollers oder am Hauptschalter SW1"
+  - "Verschlissene/verklemmte Kohlebürsten oder unterbrochene Motorwicklung"
+  - "Defekte Triac-Phasenanschnittsteuerung (unterbrochener Triac, defektes Potentiometer oder gebrochene Lötstelle)"
+hypotheses:
+  - id: H1
+    priority: 1
+    rationale: "Plötzliches Abschalten bei vollem Beutel (OBS-1) ohne anschließenden Wiederanlauf nach Abkühlung passt klassisch zu einer einmaligen thermischen Schmelzsicherung (statt selbstrückstellendem Bimetallschalter)."
+    description: "Einmalige Thermosicherung TF1 am Motorgehäuse hat wegen Kühlluftmangel dauerhaft ausgelöst."
+    status: supported
+    evidence:
+      - OBS-1
+      - OBS-3
+      - M2
+      - M3
+  - id: H2
+    priority: 2
+    rationale: "Kabelbrüche und Schleifkontakte zählen statistisch zu den häufigsten Ursachen bei Staubsaugern und lassen sich mit einer einzigen stromlosen Durchgangsprüfung bis zur Platine sicher ausschließen."
+    description: "Aderbruch im Netzkabel, Kontaktunterbrechung am Kabelaufroller oder defekter Hauptschalter SW1."
+    status: contradicted
+    evidence:
+      - M1
+  - id: H3
+    priority: 3
+    rationale: "Abgenutzte Kohlebürsten oder offene Wicklungen unterbrechen den Reihenschlusskreis ebenfalls vollständig."
+    description: "Abgenutzte/hängende Kohlebürsten oder unterbrochene Stator-/Ankerwicklung im Universalmotor."
+    status: contradicted
+    evidence:
+      - OBS-4
+      - M2
+      - M4
+  - id: H4
+    priority: 4
+    rationale: "Eine defekte Triac-Steuerung unterbricht den Motorstrom ebenfalls, lässt sich aber klar vom Motor-/Thermosicherungspfad trennen."
+    description: "Unterbrechung auf der Triac-Phasenanschnittplatine (Triac, Potentiometer oder Lötstelle)."
+    status: contradicted
+    evidence:
+      - M3
+      - M4
+measurements:
+  - id: M1
+    procedure_ref: measurement_continuity_007
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Netzstecker gezogen, X2-Entstörkondensator entladen, Hauptschalter SW1 auf ON"
+      power_source_state: "Vollständig vom Netz getrennt (stromlos)"
+      supply_voltage_nominal: null
+      ambient_temp_c: 21
+      safety_precautions:
+        - "Netzstecker sichtbar abgezogen auf Werkbank abgelegt"
+        - "Gesamte Diagnose bewusst stromlos durchgeführt statt gefährlicher Live-Netzspannungsmessung"
+      special_notes: "Prüft Netzkabel (inkl. leichtem Bewegen an Stecker-/Gehäusetülle), Schleifkontakte und Hauptschalter in einem Schritt."
+    measurement_point: "Netzstecker-Pol 1 und Pol 2"
+    reference_point: "Zugehörige L-/N-Eingangs-Steckfahnen an der Steuerplatine (hinter SW1)"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Continuity / Resistance (Ohm)"
+    probe_connection: "Nacheinander beide Netzleiter (L und N) vom Steckerpin bis hinter SW1 gemessen."
+    expected:
+      range_or_value: "< 2,0 Ohm pro Leiter (stabil auch bei leichter Kabelbewegung)"
+      classification: calculated_value
+      basis: "Kupferleitungswiderstand (~7 m, 2x 0,75–1,0 mm²) plus Übergangswiderstand von Schleifkontakten und Schalter."
+    measured_value: "Leiter L = 0.7 Ohm; Leiter N = 0.6 Ohm (stabil bei Bewegung)"
+    unit: "Ohm"
+    interpretation: >
+      Beide Netzpfade sind vom Stecker über den Kabelaufroller bis hinter den
+      Hauptschalter niederohmig und stabil durchgängig. Hypothese H2 ist damit
+      eindeutig widerlegt.
+  - id: M2
+    procedure_ref: measurement_resistance_isolated_006
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei, zweipoliger Motor-Anschlussstecker von der Triac-Platine abgezogen"
+      power_source_state: "Vom Netz getrennt"
+      supply_voltage_nominal: null
+      ambient_temp_c: 21
+      safety_precautions:
+        - "Netzstecker abgezogen; Motor elektrisch von der Triac-Platine isoliert"
+      special_notes: "Vergleicht den gesamten Motorzweig (inkl. TF1) mit dem direkten Wicklungspfad ohne TF1."
+    measurement_point: "Motorstecker Pin 1 (inkl. TF1) sowie direkter Wicklungsabgriff hinter TF1"
+    reference_point: "Motorstecker Pin 2"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "Messung A: direkt am abgezogenen Motorstecker; Messung B: direkt hinter TF1 gegen Pin 2 (bei langsamer Drehung der Motorwelle)."
+    expected:
+      range_or_value: "Niederohmiger Reihenschluss-Wicklungswiderstand im einstelligen Ohm-Bereich (typisch ca. 2–10 Ohm bei 1400-W-230-V-Universalmotor, keine exakte Herstellerangabe vorhanden)"
+      classification: typical_experience_value
+      basis: "Größenordnung für einen 230-V-/1400-W-Universalmotor (Gleichstromwiderstand deutlich unter Scheinimpedanz U^2/P ≈ 38 Ohm)."
+    measured_value: "Messung A (inkl. TF1) = OL; Messung B (direkt über Motorwicklungen/Bürsten) = 4.6 Ohm (konstant beim Drehen)"
+    unit: "Ohm"
+    interpretation: >
+      Der gesamte Motorzweig ist unterbrochen (OL), aber unmittelbar hinter der
+      Thermosicherung TF1 messen die Motorwicklungen inklusive Kohlebürsten und
+      Kommutator saubere, stabile 4,6 Ohm auch beim Drehen des Rotors. Damit ist
+      H3 (Bürsten/Wicklung) widerlegt und die Unterbrechung exakt auf TF1 eingegrenzt!
+  - id: M3
+    procedure_ref: measurement_continuity_007
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei, direkt an den beiden Anschlüssen der Thermosicherung TF1 gemessen"
+      power_source_state: "Vom Netz getrennt"
+      supply_voltage_nominal: null
+      ambient_temp_c: 21
+      safety_precautions:
+        - "Gerät vom Netz getrennt"
+      special_notes: "Direkte Bestätigung des Einzelbauteils TF1."
+    measurement_point: "TF1 Anschluss 1"
+    reference_point: "TF1 Anschluss 2"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "Continuity / Resistance (Ohm)"
+    probe_connection: "Prüfspitzen direkt auf beiden Crimp-Seiten von TF1."
+    expected:
+      range_or_value: "< 0,5 Ohm bei intakter Thermosicherung"
+      classification: datasheet_value
+      basis: "Datenblatt einer 10-A-Thermoschmelzsicherung im unausgelösten Zustand."
+    measured_value: "OL"
+    unit: "Ohm"
+    interpretation: >
+      Thermosicherung TF1 ist vollständig unterbrochen (OL). Die Fehlerursache
+      (H1) ist damit zweifelsfrei bestätigt.
+  - id: M4
+    procedure_ref: measurement_resistance_isolated_006
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei; Vorprüfung der Triac-Platine und Sichtprüfung der Kohlebürsten"
+      power_source_state: "Vom Netz getrennt"
+      supply_voltage_nominal: null
+      ambient_temp_c: 21
+      safety_precautions:
+        - "X2-Kondensator entladen"
+      special_notes: "Schließt aus, dass zusätzlich ein Triac-Kurzschluss oder ein Potentiometerbruch vorliegt."
+    measurement_point: "Triac MT1–MT2, MT1–Gate sowie Potentiometer-Schleifer"
+    reference_point: "Jeweiliger Gegenanschluss"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "Isoliert/abgeklemmt am Triac und Potentiometer gemessen."
+    expected:
+      range_or_value: "Triac MT1–MT2: OL (kein Kurzschluss); MT1–Gate: typisch einige zehn bis hundert Ohm (datenblattabhängig); Poti: stetige Widerstandsänderung ohne Aussetzer"
+      classification: typical_experience_value
+      basis: "Typische statische Grundprüfung von Triac und Leistungs-Potentiometer."
+    measured_value: "MT1–MT2 = OL; MT1–Gate = 68 Ohm; Potentiometer stetig 0 bis 470 kOhm; Kohlebürsten-Restlänge 16 mm"
+    unit: "Ohm"
+    interpretation: >
+      Weder die Triac-Steuerung (H4 widerlegt) noch die Kohlebürsten weisen
+      Schäden auf. Die Überhitzung war rein luftstrombedingt (zugesetzter Beutel
+      und Motorschutzfilter).
+diagnostic_steps:
+  - step: 1
+    goal: "Netzzuleitung, Kabelaufroller und Hauptschalter vollständig stromlos prüfen."
+    why_this_step_first_or_next: "Sicherer, schneller erster Schritt, der die häufigsten mechanischen Netzzuleitungsfehler ohne Netzspannung am offenen Gerät abdeckt."
+    measurement_ref: M1
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: contradicted
+        evidence_ref: M1
+        reason: "Beide Netzleiter sind stabil niederohmig (< 1 Ohm) bis hinter den Hauptschalter."
+    next_decision: "Motorzweig abziehen und Motorwiderstand mit sowie ohne Thermosicherung TF1 messen (M2)."
+  - step: 2
+    goal: "Bisektion zwischen Triac-Platine, Thermosicherung und Universalmotor."
+    why_this_step_first_or_next: "Trennt Motor, Thermosicherung und Elektronik in einer einzigen stromlosen Doppelmessung."
+    measurement_ref: M2
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M2
+        reason: "Unterbrechung tritt nur mit TF1 im Pfad auf; hinter TF1 misst der Motor 4,6 Ohm."
+      - hypothesis_id: H3
+        new_status: contradicted
+        evidence_ref: M2
+        reason: "Motorwicklungen und Bürsten-Kommutator-Übergang zeigen konstante 4,6 Ohm beim Drehen."
+    next_decision: "Thermosicherung TF1 direkt isoliert messen (M3)."
+  - step: 3
+    goal: "Defekt der Thermosicherung TF1 eindeutig bestätigen."
+    why_this_step_first_or_next: "Schließt eine bloße Kontaktunterbrechung an einer Steckfahne vor TF1 aus."
+    measurement_ref: M3
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M3
+        reason: "TF1 misst direkt OL — dauerhafte thermische Auslösung bestätigt."
+    next_decision: "Vor dem Ersatz Triac-Platine, Potentiometer und Kohlebürsten auf Folgeschäden prüfen (M4)."
+  - step: 4
+    goal: "Zusatzfehler auf der Regelplatine und Motorverschleiß ausschließen."
+    why_this_step_first_or_next: "Stellt sicher, dass das Gerät nach TF1-Ersatz vollständig sicher und regelbar läuft."
+    measurement_ref: M4
+    hypothesis_updates:
+      - hypothesis_id: H4
+        new_status: contradicted
+        evidence_ref: M4
+        reason: "Triac und Potentiometer sind statisch unauffällig."
+    next_decision: "Ursache der Überhitzung beseitigen (Beutel/Filter erneuern), TF1 fachgerecht per Crimpverbindung ersetzen und Funktionsprüfung durchführen."
+root_cause:
+  status: confirmed
+  description: >
+    Ausgelöste einmalige thermische Schmelzsicherung TF1 (130 °C / 10 A) am
+    Motorgehäuse infolge Überhitzung durch komplett zugesetzten Staubbeutel und
+    blockierten Motorschutzfilter.
+  supporting_evidence:
+    - OBS-1
+    - OBS-3
+    - M1
+    - M2
+    - M3
+    - M4
+  underlying_cause_check: >
+    Staubbeutel, Motorschutzfilter und Abluftfilter geprüft (komplett mit
+    Feinstaub verstopft -> blockierte Motorkühlluft). Lüfterrad und Luftkanäle
+    gereinigt; Motorlager leichtgängig, Bürstenlänge ausreichend (16 mm).
+repair:
+  status: performed_simulated
+  action: >
+    TF1 durch eine exakt spezifikationsgleiche Thermosicherung (130 °C / 10 A /
+    250 V AC) ersetzt und ausschließlich mittels geeigneter Hochtemperatur-Crimphülsen
+    (niemals direkt gelötet!) sowie wärmeleitfähigem Sitz am Motorgehäuse
+    montiert. Staubbeutel sowie Motorschutz- und Abluftfilter erneuert.
+  precautions_before_power_on:
+    - "Niemals Thermosicherung überbrücken! Korrekte Verlegung der Leitungen außerhalb beweglicher Teile und hitzegefährdeter Zonen geprüft."
+    - "Gehäuse vor Netz-Probelauf vollständig geschlossen (Schutzklasse II wiederhergestellt)."
+    - "Durchgang von Netzstecker über SW1 bei eingestelltem Maximum geprüft; keine Gehäuseschlüsse."
+verification:
+  status: passed_simulated
+  results:
+    - "Simulierte Messung (fictional_training_value): Motor startet am Netz sanft und ohne ungewöhnliches Bürstenfeuer."
+    - "Phasenanschnitt-Leistungsregelung reagiert stufenlos von Minimal- bis Maximalleistung."
+    - "10-Minuten-Probelauf: Kräftiger Luftstrom, Ablufttemperatur bleibt unauffällig, keine erneute Abschaltung."
+sources:
+  - SRC-STD-IEC61010-FLUKE
+  - SRC-GH-BDFIX
+  - SRC-GH-EEVBLOG-WIKI

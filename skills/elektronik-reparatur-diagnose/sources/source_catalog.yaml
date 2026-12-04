@@ -1,0 +1,324 @@
+# Maschinenlesbares Quellenregister (validiert gegen schemas/source.schema.json)
+# Alle 8 vorgegebenen GitHub-Projekte (tatsächlich geprüfte Dateien & Lizenzen)
+# plus verifizierte Hersteller-Applikationsschriften, Datenblätter und Normen.
+sources:
+  - source_id: SRC-GH-DEADBOARD
+    title: "DEADBOARD — Browser-Based Board-Level Repair Trainer"
+    source_type: github_repository
+    url: "https://github.com/tholtman1-del/deadboard"
+    author_or_publisher: "tholtman1-del (DEADBOARD Projekt, https://deadboard.org/)"
+    license: "Apache-2.0 (Code/App); separate Lizenzen für Demo-Boards (MNT Reform 2: CERN-OHL-S-2.0; Antmicro Jetson Nano Baseboard: Apache-2.0; eagleview: MIT)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "main (geprüft am 2026-11-19, pushedAt 2026-11-19)"
+    quality_rating: high
+    evidence_tier: conceptual_architecture
+    usage_policy: permissive_with_attribution
+    purpose: "Konzeptionelles Vorbild für physik-/SPICE-basierte Messwerte, realistische Werkbank-Instrumentierung, Fehlerarten und simulierte Trainingsfälle."
+    adopted_concepts:
+      - "Messwerte entstehen aus dem elektrischen Verhalten der Schaltung und werden nicht frei erfunden."
+      - "Trennung realer Instrumente (DMM V/Ohm/Diode/Kapazität/Strom in Serie, strombegrenztes Labornetzteil, Oszilloskop, Wärmebild) und Fehlerklassen (Kurzschluss, Unterbrechung, Leckstrom, Drift, kalte/druckempfindliche Lötstelle, Korrosion)."
+      - "Strikte Kennzeichnung simulierter Trainingsdaten gegenüber realen Feldmessungen."
+    limitations:
+      - "Simulierte Trainingsboards sind nicht als universelle Referenzwerte für andere Geräte übertragbar."
+      - "Demo-Boards unterliegen eigenen Hardware-Lizenzen (CERN-OHL-S-2.0 / Apache-2.0) mit separaten NOTICE-Pflichten."
+    open_questions:
+      - "Welche zukünftigen KiCad-Import-Szenarien könnten als standardisierte Trainingsdatensätze referenziert werden?"
+
+  - source_id: SRC-GH-BDFIX
+    title: "BD-FIX Repair Database"
+    source_type: github_repository
+    url: "https://github.com/bdfix/BD-FIX-Repair-Database"
+    author_or_publisher: "BD-FIX Solutions"
+    license: "MIT License (Quellcode) mit explizitem CRITICAL SCOPE & TECHNICAL ASSETS DISCLAIMER (Schaltpläne/Boardviews/BIOS extern)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "main (geprüft am 2026-11-19, pushedAt 2026-08-16)"
+    quality_rating: medium_high
+    evidence_tier: conceptual_architecture
+    usage_policy: permissive_with_attribution
+    purpose: "Datenmodell- und Workflow-Vorbild für strukturierte Reparaturfälle, Messbedingungen, Revisionsmetadaten und Referenzwert-Trennung."
+    adopted_concepts:
+      - "Diagnosekette SYMPTOM -> MEASUREMENT -> SIGNAL ANALYSIS -> REFERENCE COMPARISON -> ROOT CAUSE -> REPAIR -> VERIFICATION."
+      - "Grundsatz VERIFY FIRST, REPLACE LATER und NO FABRICATED TECHNICAL REPAIR DATA."
+      - "Pflichtdokumentation von Messbedingungen (Hardware-Revision, Temperatur, Netzteil-/Akkustatus, Multimetermodus)."
+      - "Fiktive Seed-/Demo-Datensätze explizit von verifizierten Realmessungen trennen."
+    limitations:
+      - "Fokus primär auf Laptop-Mainboards; Demo-Seed-Daten sind fiktiv und dürfen nicht als echte Referenzwerte genutzt werden."
+      - "Externe technische Assets (Schematics/Boardviews) sind nicht im Repo enthalten und unterliegen eigenen Rechten."
+    open_questions:
+      - "Wie lassen sich reale Feldmessungen langfristig mit kryptografischer oder Peer-Review-Prüfung verifizieren?"
+
+  - source_id: SRC-GH-CIRCUITLENS
+    title: "CircuitLens — Evidence-Driven AI Electronics Troubleshooting Workbench"
+    source_type: github_repository
+    url: "https://github.com/attacker2007/CircuitLens"
+    author_or_publisher: "attacker2007"
+    license: "Keine LICENSE-Datei im Repository (Standard-Urheberrecht / All Rights Reserved — keine Text- oder Code-Übernahme)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "master (geprüft am 2026-11-19, pushedAt 2026-11-04)"
+    quality_rating: high
+    evidence_tier: conceptual_architecture
+    usage_policy: conceptual_reference_only
+    purpose: "Konzeptionelles Vorbild für Evidence Ledger, epistemische Trennung, Hypothesen-Statusmodell und Verknüpfung von Messbelegen mit Entscheidungen."
+    adopted_concepts:
+      - "Strikte Trennung von Beobachtung, Messung, abgeleiteter Schlussfolgerung, Hypothese und bestätigtem/widerlegtem Befund."
+      - "Verbindungs- und Evidenzkonfidenz (confirmed, inferred, unknown) sowie nachvollziehbare Hypothesen-Updates."
+      - "Warnung vor vorschneller Kurzschluss-Fehldiagnose bei niedrigen Widerständen auf bestückten Versorgungsschienen."
+    limitations:
+      - "Keine offene Lizenz im Repository hinterlegt; daher strikt nur konzeptionelle Inspiration, keinerlei Code- oder Textübernahme."
+      - "TypeScript-Interfaces dienen als Design-Vertrag ohne automatische Laufzeit-Validierung."
+    open_questions:
+      - "Falls das Projekt künftig eine OSI-Lizenz ergänzt, sollte der Lizenzstatus neu geprüft werden."
+
+  - source_id: SRC-GH-EEVBLOG-WIKI
+    title: "EEVblog Wiki (Transcripts & Wiki Pipeline)"
+    source_type: github_repository
+    url: "https://github.com/frankie-eight-days/eevblog-wiki"
+    author_or_publisher: "frankie-eight-days (basiert auf EEVblog-Videotranskripten)"
+    license: "Keine LICENSE-Datei im Repository (Beschreibung nennt 'Free to use', aber keine formale OSI-Lizenz; abgeleitet aus Dritt-Videotranskripten)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "main (geprüft am 2026-11-19, pushedAt 2026-08-18)"
+    quality_rating: medium
+    evidence_tier: secondary_community
+    usage_policy: secondary_verify_first
+    purpose: "Sekundäre Recherchequelle und Themenindex zu DMM, In-Circuit-Widerstandsmessung, parallelen Strompfaden, Kondensatoren/ESR, MOSFETs, Transistoren und Labornetzteilen."
+    adopted_concepts:
+      - "Themenabdeckung für Praxis-Fallstricke bei In-Circuit-Messungen (Parallelpfade, Halbleiter-Schwellspannungen, ESR-Prüfung, Strombegrenzung am Labornetzteil)."
+    limitations:
+      - "Sekundärquelle aus KI-synthetisierten Videotranskripten; keine formale Lizenzdatei und mögliche Transkriptions-/Kontextfehler."
+      - "Keine Direktübernahme von Texten oder Zahlenwerten; alle physikalischen Aussagen wurden eigenständig verfasst und gegen Primärquellen (Datenblätter/AppNotes) verifiziert."
+    open_questions:
+      - "Urheberrechtliche Klärung der zugrunde liegenden Transkripte bleibt offen; daher dauerhaft nur Sekundär-Rechercheindex."
+
+  - source_id: SRC-GH-EMERSONEIMS
+    title: "EmersonEIMS Next.js Repository (Repair Centre Articles)"
+    source_type: github_repository
+    url: "https://github.com/Maina977/Maina977-emersoneims-nextjs"
+    author_or_publisher: "Generator Oracle / PowerGen Solutions (Maina977)"
+    license: "PROPRIETARY SOFTWARE LICENSE AGREEMENT — All Rights Reserved (geprüft in LICENSE)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "main (geprüft am 2026-11-19, pushedAt 2026-11-14)"
+    quality_rating: restricted_verify_first
+    evidence_tier: secondary_community
+    usage_policy: do_not_copy_proprietary
+    purpose: "Ausschließlich thematischer Prüfimpuls für Zusammenhänge zwischen MOSFET-Folgeschäden, Gate-Treiber-Prüfung und Rail-Kurzschluss-Triage."
+    adopted_concepts:
+      - "Diagnoseprinzip: Ein defekter Leistungshalbleiter ist oft ein Symptom; vor dem Ersatz müssen Gate-Ansteuerung, Gate-Widerstand, Kühlung und Last/Überlastursache geprüft werden."
+    limitations:
+      - "Streng proprietäre Lizenz ('All Rights Reserved'): keinerlei Text-, Struktur- oder Codeübernahme zulässig."
+      - "Erfahrungsaussagen zu Ausfallmustern dürfen nicht pauschalisiert werden; technische Fakten stammen ausschließlich aus Primärquellen (z. B. Infineon Application Notes)."
+    open_questions:
+      - "Keine — Nutzung dauerhaft auf thematische Abgrenzung ohne Übernahme beschränkt."
+
+  - source_id: SRC-GH-SMPS-GUIDE
+    title: "SMPS Repair Guide"
+    source_type: github_repository
+    url: "https://github.com/Hossein-Bagheri68/smps-repair-guide"
+    author_or_publisher: "Hossein-Bagheri68"
+    license: "Unvollständige LICENSE-Datei (enthält lediglich den 12-Zeichen-Text 'MIT License' ohne Copyright-Vermerk und Bedingungen)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "main (geprüft am 2026-11-19, pushedAt 2026-06-23)"
+    quality_rating: medium
+    evidence_tier: secondary_community
+    usage_policy: secondary_verify_first
+    purpose: "Thematischer Überblick über funktionale Baugruppen und Fehlerbilder von Schaltnetzteilen."
+    adopted_concepts:
+      - "Baugruppengliederung eines Schaltnetzteils (Eingang, Sicherung, EMI-Filter, Gleichrichter, Zwischenkreis, Schalttransistor, PWM-Controller, Transformator, Optokoppler/Feedback, Sekundärgleichrichtung, Ausgangsfilter)."
+      - "Grundlegende SMPS-Fehlerbilder (kein Ausgang, auslösende Sicherung, Unterspannung, Hiccup/Neustart, hohe Restwelligkeit)."
+    limitations:
+      - "docs/troubleshooting.md ist bislang ein Platzhalter (153 Zeichen); LICENSE-Datei ist juristisch unvollständig."
+      - "Messverfahren und Sicherheitsregeln müssen zwingend durch Primärquellen (Microchip AN27, Analog Devices AN-1144, IEC 61010) begründet werden."
+    open_questions:
+      - "Eventuelle spätere Erweiterung von docs/troubleshooting.md im Upstream-Repo."
+
+  - source_id: SRC-GH-PSU-TESTS
+    title: "Power Supply Tests — Cross-Industry Validation Plans & Test Matrices"
+    source_type: github_repository
+    url: "https://github.com/ami3go/Powe-supply-tests"
+    author_or_publisher: "ami3go"
+    license: "Keine LICENSE-Datei im Repository (Standard-Urheberrecht — keine Direktübernahme)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "main (geprüft am 2026-11-19, pushedAt 2026-09-22)"
+    quality_rating: medium_high
+    evidence_tier: conceptual_architecture
+    usage_policy: conceptual_reference_only
+    purpose: "Strukturvorbild für systematische Prüfmatrizen (Line/Load Regulation, Wirkungsgrad, Schutzfunktionen, Verpolung, Ground Offset, Unterbrechungen) und Konsistenzprüfung."
+    adopted_concepts:
+      - "Standardisierte Struktur von Prüfverfahren: Prüfziel, Messgröße, Testbedingungen, Instrumentierung und Referenzanforderung."
+      - "Automatisierte Konsistenzprüfung der Wissens-/Prüfmatrix in CI."
+    limitations:
+      - "Fokus auf Entwicklungs- und Validierungsprüfungen (inkl. Automotive/ISO 26262), nicht primär Werkstattreparatur."
+      - "Keine LICENSE-Datei hinterlegt; keine direkte Kopie von CSV-/Markdown-Matrizen."
+      - "Akzeptanzgrenzen müssen stets aus konkreten Hersteller-, OEM- oder Kundenspezifikationen stammen."
+    open_questions:
+      - "Welche Validierungstests eignen sich als abschließende Funktionsprüfung nach einer Netzteilreparatur?"
+
+  - source_id: SRC-GH-STRONGTRAK
+    title: "Strongtrak Load Cell Calibration Guide (docs/CALIBRATION.md)"
+    source_type: github_repository
+    url: "https://github.com/CinnamonGrossCrunch/strongtrak/blob/main/docs/CALIBRATION.md"
+    author_or_publisher: "CinnamonGrossCrunch"
+    license: "Keine LICENSE-Datei im Repository (Standard-Urheberrecht — nur konzeptionelle Referenz)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "main (geprüft am 2026-11-19, pushedAt 2025-12-15)"
+    quality_rating: medium_high
+    evidence_tier: conceptual_architecture
+    usage_policy: conceptual_reference_only
+    purpose: "Praxisbezug für Wägezellen, Dehnungsmessstreifen, Wheatstone-Brücken, mV/V-Empfindlichkeit, HX711-ADC, Tara/Nullpunkt, Kalibrierung und Drift."
+    adopted_concepts:
+      - "Zusammenhang zwischen Erregerspannung, Nennkennwert (mV/V), differenziellem Millivolt-Ausgangssignal, Tara/Zero-Offset und Driftanalyse."
+    limitations:
+      - "Projektspezifische Kalibrierfaktoren (Strongtrak Mark II) sind nicht auf andere Waagen oder Wägezellen übertragbar."
+      - "Keine LICENSE-Datei hinterlegt; technische Grundlagen eigenständig auf Basis von HBM/HBK, TI SLYP163 und HX711-Datenblatt ausgearbeitet."
+    open_questions:
+      - "Temperaturkompensationsverhalten bei preiswerten 4-Leiter- vs. 6-Leiter-Wägezellen im Reparaturalltag."
+
+  - source_id: SRC-AN-ADI-SMPS-LAB
+    title: "Lab Skills for Switch-Mode Power Supply Evaluation — Part 1: Measuring Voltage Ripple and Switching Node"
+    source_type: manufacturer_application_note
+    url: "https://www.analog.com/en/resources/analog-dialogue/articles/lab-skills-for-switch-mode-power-supply-eval-part-1.html"
+    author_or_publisher: "Analog Devices, Inc. (Analog Dialogue)"
+    license: "Proprietäre Hersteller-Publikation (Referenzierung und eigenständige fachliche Darstellung zulässig; kein Volltext-Nachdruck)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "Analog Dialogue Vol. 58 / No. 4 (2024)"
+    quality_rating: high
+    evidence_tier: primary_manufacturer
+    usage_policy: primary_technical_reference
+    purpose: "Primärquelle für korrekte Messung von Ausgangs-Ripple, Schaltknoten-Transienten, Tastkopfauswahl/-kompensation und Vermeidung von Masseschleifenfehlern."
+    adopted_concepts:
+      - "Kurze Massefeder (Tip-and-Barrel) statt langer Krokodilklemme bei Ripple- und Switch-Node-Messungen."
+      - "Einfluss von Tastkopfdämpfung (1x vs. 10x), Bandbreitenbegrenzung und Sondenkompensation auf das Messergebnis."
+    limitations:
+      - "Fokus auf Labor-Evaluierung mit Oszilloskop; konkrete Grenzwerte richten sich nach dem jeweiligen Regler-Datenblatt."
+    open_questions: []
+
+  - source_id: SRC-AN-ADI-AN1144
+    title: "AN-1144: Measuring Output Ripple and Switching Transients in Switching Regulators"
+    source_type: manufacturer_application_note
+    url: "https://www.analog.com/en/resources/app-notes/an-1144.html"
+    author_or_publisher: "Analog Devices, Inc."
+    license: "Proprietäre Hersteller-Applikationsschrift (fachliche Referenz)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "AN-1144"
+    quality_rating: high
+    evidence_tier: primary_manufacturer
+    usage_policy: primary_technical_reference
+    purpose: "Primärquelle für reproduzierbare Ripple- und Transientenmessung an Schaltreglern."
+    adopted_concepts:
+      - "Messaufbau direkt am Ausgangskondensator zur Trennung von echtem ESR-/Kapazitäts-Ripple und eingekoppelten Schaltspitzen."
+    limitations:
+      - "Erfordert Oszilloskop mit geeigneter Bandbreite und Masseführung."
+    open_questions: []
+
+  - source_id: SRC-AN-MICROCHIP-AN27
+    title: "Application Note 27 (Micrel/Microchip): Troubleshooting Switch-Mode Power Supplies"
+    source_type: manufacturer_application_note
+    url: "https://www.microchip.com/"
+    author_or_publisher: "Micrel / Microchip Technology Inc."
+    license: "Proprietäre Hersteller-Applikationsschrift (fachliche Referenz)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "AN-27 (Dezember 1998, historische Referenz)"
+    quality_rating: medium_high
+    evidence_tier: primary_manufacturer
+    usage_policy: primary_technical_reference
+    purpose: "Methodische Primärquelle für abschnittsweise Fehlersuche, Lastregelung, Ripple-Prüfung und Stufen-Isolierung bei Schaltnetzteilen."
+    adopted_concepts:
+      - "Systematische Trennung/Isolierung von Regelungs-, Leistungs- und Lastpfaden bei SMPS-Fehlersuche."
+      - "Beurteilung von Instabilitäten, Oszillationen und Lastsprungverhalten."
+    limitations:
+      - "Historische Veröffentlichung (1998); moderne GaN-/SiC- oder digitale Controller-Topologien erfordern ergänzende aktuelle Datenblätter."
+    open_questions: []
+
+  - source_id: SRC-AN-TI-SLYP163
+    title: "Bridge Measurement Systems (SLYP163)"
+    source_type: manufacturer_application_note
+    url: "https://www.ti.com/lit/ml/slyp163/slyp163.pdf"
+    author_or_publisher: "Texas Instruments Incorporated"
+    license: "Proprietäre Hersteller-Applikationsschrift (fachliche Referenz)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "SLYP163"
+    quality_rating: high
+    evidence_tier: primary_manufacturer
+    usage_policy: primary_technical_reference
+    purpose: "Primärquelle für Wheatstone-Brücken, kleine Differenzsignale im Millivoltbereich, ratiometrische Auswertung und Instrumentenverstärker/ADC."
+    adopted_concepts:
+      - "Berechnung des Brücken-Differenzsignals aus Erregerspannung und mV/V-Kennwert."
+      - "Bedeutung von Ratiometrie, Gleichtaktunterdrückung (CMRR), Leitungs-/Kontaktwiderständen und Offset-Drift."
+    limitations:
+      - "Allgemeine Systemtheorie; konkrete Filter- und Verstärkungsfaktoren sind schaltungsabhängig."
+    open_questions: []
+
+  - source_id: SRC-AN-TI-SBVA094
+    title: "High Quality Low-Dropout Regulator Measurement Techniques (SBVA094) & Grounding Considerations in Current-Sensing Applications (SBOA536)"
+    source_type: manufacturer_application_note
+    url: "https://www.ti.com/lit/pdf/sbva094"
+    author_or_publisher: "Texas Instruments Incorporated"
+    license: "Proprietäre Hersteller-Applikationsschriften (fachliche Referenz)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "SBVA094 / SBOA536"
+    quality_rating: high
+    evidence_tier: primary_manufacturer
+    usage_policy: primary_technical_reference
+    purpose: "Primärquelle für LDO-Messungen (Dropout, PSRR, Lastregelung) sowie Massekonzepte und Kelvin-Messung bei Strommessung."
+    adopted_concepts:
+      - "Trennung von Leistungs- und Signalmasse (Kelvin-Sensing) zur Vermeidung von Messfehlern durch Leiterbahn-Spannungsabfälle."
+      - "Bedingungen für korrekte LDO-Beurteilung unter realer Last statt bloßer Leerlauf-Spannungsmessung."
+    limitations:
+      - "Parametergrenzen sind stets dem Datenblatt des konkret verbauten Reglers bzw. Shunts zu entnehmen."
+    open_questions: []
+
+  - source_id: SRC-AN-INFINEON-MOSFET
+    title: "Designing with Power MOSFETs — How to Avoid Common Issues and Failure Modes & Gate Drive for Power MOSFETs in Switching Applications"
+    source_type: manufacturer_application_note
+    url: "https://www.infineon.com/assets/row/public/documents/24/42/infineon-designing-with-power-mosfets-applicationnotes-en.pdf"
+    author_or_publisher: "Infineon Technologies AG"
+    license: "Proprietäre Hersteller-Applikationsschriften (fachliche Referenz)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "2022-02 / 2022-04"
+    quality_rating: high
+    evidence_tier: primary_manufacturer
+    usage_policy: primary_technical_reference
+    purpose: "Primärquelle für Leistungshalbleiter-Ausfallursachen (SOA, Linearbetrieb, Lawinendurchbruch, Gate-Überspannung, parasitäre Einschaltung, Kühlung) und Gate-Treiber-Auslegung."
+    adopted_concepts:
+      - "Physikalische Ursachenanalyse von MOSFET-Defekten: SOA-Verletzung, thermisches Weglaufen, dv/dt-induziertes Wiedereinschalten, fehlerhafte Gate-Ansteuerung."
+      - "Prüfung von Gate-Widerstand, Gate-Treiber, Body-Diode und Parallelschaltungs-Symmetrie vor erneutem Einschalten."
+    limitations:
+      - "Grenzwerte (V_GS(max), V_DS(max), R_DS(on), SOA) gelten ausschließlich bauteilbezogen laut konkretem Datenblatt."
+    open_questions: []
+
+  - source_id: SRC-STD-IEC61010-FLUKE
+    title: "IEC 61010-1 / IEC 61010-2-033 Measurement Categories (CAT I–IV) & Digital Multimeter Safety Guidelines"
+    source_type: standard_or_safety_guide
+    url: "https://www.fluke.com/"
+    author_or_publisher: "IEC / Fluke Corporation (Safety Application Notes)"
+    license: "Norm / proprietäre Sicherheitsleitfäden (fachliche Referenz auf Sicherheitskategorien)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "IEC 61010-1 / 61010-2-033"
+    quality_rating: high
+    evidence_tier: primary_standard
+    usage_policy: primary_technical_reference
+    purpose: "Primärreferenz für Messkategorien (CAT I–IV), Transientenfestigkeit, Absicherung von Strommessbereichen (HRC-Sicherungen), Messleitungen und Live-Messsicherheit."
+    adopted_concepts:
+      - "Auswahl von Multimeter und Messleitungen nach Messkategorie (CAT II/III/IV) und Nennspannung."
+      - "Gefahren bei Fehlschaltung im Strommessbereich (Kurzschluss/Lichtbogen) und Notwendigkeit spannungsfreier Widerstandsmessung."
+    limitations:
+      - "Ersetzt niemals die konkrete Bedienungsanleitung des tatsächlich verwendeten Messgeräts und nationale Sicherheitsvorschriften (z. B. DGUV V3 / VDE 0105-100)."
+    open_questions: []
+
+  - source_id: SRC-STD-HBM-WHEATSTONE
+    title: "The Wheatstone Bridge Circuit Explained & Electrical Connection of Force Transducers"
+    source_type: technical_handbook_or_manual
+    url: "https://www.hbkworld.com/en/knowledge/resource-center/articles/wheatstone-bridge-circuit"
+    author_or_publisher: "HBK / Hottinger Brüel & Kjær (HBM)"
+    license: "Proprietäre technische Dokumentation (fachliche Referenz)"
+    license_verified_date: "2026-11-19"
+    date_or_version: "Online Resource Center (geprüft 2026-11-19)"
+    quality_rating: high
+    evidence_tier: primary_manufacturer
+    usage_policy: primary_technical_reference
+    purpose: "Primärquelle für Aufbau, 4-/6-Leiter-Anschluss, Brückenwiderstandsprüfung, Isolationsprüfung und Fehlerbilder von Wägezellen."
+    adopted_concepts:
+      - "Prüfung von Eingangs- und Ausgangswiderstand einer Vollbrücke sowie Symmetrieprüfung der vier Brückenzweige."
+      - "Unterscheidung von mechanischer Vorlast/Nullpunktverschiebung, Leitungsbruch, Feuchtigkeit/Isolationsfehler und Verstärkerfehler."
+    limitations:
+      - "Nennwiderstände (z. B. 350 Ohm oder 1000 Ohm) sind hersteller- und modellabhängig und müssen dem jeweiligen Wägezellen-Datenblatt entnommen werden."
+    open_questions: []

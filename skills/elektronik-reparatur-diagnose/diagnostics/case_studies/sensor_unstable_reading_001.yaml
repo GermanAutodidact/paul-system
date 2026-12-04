@@ -1,0 +1,318 @@
+case_id: sensor_unstable_reading_001
+title: "Sensor / Wägezelle: Messwert ist instabil (Gerissene kalte Lötstelle am Eingangs-Serienwiderstand im S+-Differenzpfad)"
+case_type: fictional_training_case
+status: verified
+device:
+  category: weighing_scales
+  model: "Training-Laborwaage LW-1000 (Fiktives Schulungsmodell)"
+  board_designation: "LW1000-ADC-SIM"
+  hardware_revision: "Rev 1.4 (Simuliert)"
+  architecture_ref: arch_precision_scale
+symptom:
+  description: >
+    Die Waage schaltet normal ein und das Display ist klar lesbar, jedoch springt
+    und driftet die Gewichtsanzeige bei unbelasteter Waagschale unregelmäßig um
+    ±12 g bis ±35 g; eine stabile Nullstellung (Tara) oder reproduzierbare
+    Wägung ist nicht möglich.
+  onset_context: >
+    Laut fiktivem Anwenderbericht stand die Waage in einer Werkstatt mit
+    starken Temperaturschwankungen und leichtem Vibrationsbetrieb; die
+    Schwankungen traten anfangs sporadisch auf und wurden über Wochen permanent.
+observations:
+  - id: OBS-1
+    description: "Display zeigt scharfe, vollständige Ziffern; Gewichtswert springt im Sekundentakt erratisch zwischen -18,4 g und +27,1 g ohne aufgelegte Last."
+    observation_type: functional
+  - id: OBS-2
+    description: "Waagschale liegt mechanisch frei ohne Gehäusereibung; das 4-adrige abgeschirmte Wägezellenkabel (E+, E-, S+, S-) ist über eine Steckleiste mit der Hauptplatine verbunden."
+    observation_type: visual
+  - id: OBS-3
+    description: "Auf der Hauptplatine sitzt ein 24-Bit-Delta-Sigma-ADC U2 (HX711-Klasse) mit zwei 100-Ohm-SMD-Eingangswiderständen (R12 in S+, R13 in S-) und einem Differenz-Filterkondensator C11."
+    observation_type: visual
+architecture:
+  architecture_id: arch_precision_scale
+  known_blocks:
+    - "Rauscharme Analog-/Erregerversorgung AVDD / V_EXC (4,30 V DC laut Regler-Referenzschaltung)"
+    - "1-kg-Dehnungsmessstreifen-Wägezelle als Wheatstone-Vollbrücke (Datenblatt: R_in = 1000 Ohm ±10 %, R_out = 1000 Ohm ±10 %, Kennwert 2,0 mV/V)"
+    - "Eingangs-RC-Tiefpassfilter (R12 = 100 Ohm in S+, R13 = 100 Ohm in S-, C11) vor dem differenziellen ADC-Eingang"
+    - "24-Bit-Sigma-Delta-ADC U2 -> Mikrocontroller -> Display"
+  unknown_details:
+    - "Kein vollständiger Firmware-Filtercode verfügbar; interne Selbstkalibrier-Parameter im EEPROM nicht dokumentiert."
+possible_causes:
+  - "Instabile oder stark verrauschte Erreger-/Analogspannung (E+/E- bzw. AVDD)"
+  - "Defekte Wägezelle (DMS-Bruch, Feuchtigkeit/Isolationsfehler oder Kabelbruch im Wägezellenkabel)"
+  - "Kalte Lötstelle, hochohmiger Übergangswiderstand oder Leckstrom-Korrosion im hochohmigen S+/S--Signalpfad vor dem ADC"
+  - "Defekter 24-Bit-ADC U2 oder fehlerhafte Referenzbeschaltung"
+hypotheses:
+  - id: H1
+    priority: 1
+    rationale: "Eine schwankende Erreger- oder Analogspannung destabilisiert jede Brückenmessung sofort und ist in Sekunden direkt an E+/E- prüfbar."
+    description: "Instabile oder stark verrauschte Analog-/Erregerspannung AVDD / E+."
+    status: contradicted
+    evidence:
+      - M1
+  - id: H2
+    priority: 2
+    rationale: "Wägezellen-Kabelbrüche, Feuchtigkeit oder beschädigte Dehnungsmessstreifen sind klassische Ursachen für stark driftende/springende Waagen; eine dreistufige Brückenprüfung trennt Sensor und Elektronik sauber."
+    description: "Defekte Wägezelle (Brückenbruch, Feuchtigkeits-Isolationsfehler oder Kabelschaden)."
+    status: contradicted
+    evidence:
+      - M2
+      - M3
+  - id: H3
+    priority: 3
+    rationale: "Da das Wägezellensignal im Millivolt-Bereich liegt, führt bereits ein intermittierender Kontakt oder eine gerissene SMD-Lötstelle im S+/S--Eingangsfilter zu massiven Gleichtakt-/Störeinkopplungen am hochohmigen ADC-Eingang."
+    description: "Kalte oder gerissene Lötstelle bzw. Kontaktfehler im differenziellen Signalpfad (Stecker, R12/R13, C11) zwischen Wägezelle und ADC-Eingang."
+    status: supported
+    evidence:
+      - M3
+      - M4
+      - M5
+  - id: H4
+    priority: 4
+    rationale: "Ein interner Defekt des 24-Bit-ADCs U2 kommt erst in Betracht, wenn Erregung, Brückensignal und Eingangspfad bis direkt an die IC-Pins einwandfrei sind."
+    description: "Defekter 24-Bit-ADC U2 (internes Rauschen oder defekte Referenzstufe)."
+    status: contradicted
+    evidence:
+      - M4
+      - M5
+measurements:
+  - id: M1
+    procedure_ref: measurement_dc_voltage_rail_001
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Eingeschaltet, Waagschale leer, auf ruhiger ESD-Werkbank"
+      power_source_state: "Reguläres DC-Steckernetzteil angeschlossen"
+      supply_voltage_nominal: "4,30 V DC (schaltungsabhängige Erregerspannung aus Regler-Teiler)"
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Schutzkleinspannung, ESD-Armband angelegt"
+      special_notes: "Ergänzt durch AC-Ripple-Prüfung mit Oszilloskop (measurement_ripple_oscilloscope_012, kurze Massefeder)."
+    measurement_point: "Wägezellen-Erregeranschluss E+ (AVDD)"
+    reference_point: "Wägezellen-Erregeranschluss E- (AGND)"
+    instrument: "Digitalmultimeter (DMM) + Oszilloskop (20 MHz BW)"
+    mode: "DC Voltage (V DC) + AC-Ripple (mV_pp)"
+    probe_connection: "Direkt an den Lötpads E+ und E- der Wägezellen-Steckleiste gemessen."
+    expected:
+      range_or_value: "4,20 V bis 4,40 V DC stabil, geringer AC-Ripple (< 15 mV_pp)"
+      classification: circuit_dependent_reference
+      basis: "Berechnet aus dem Analogregler-Spannungsteiler auf dem Board (V_EXC ≈ 4,30 V)."
+    measured_value: "4.298 V DC (stabil auf ±0.001 V); AC-Ripple = 3.5 mV_pp"
+    unit: "V / mV_pp"
+    interpretation: >
+      Die Erreger- und Analogversorgung ist extrem stabil und rauscharm.
+      Hypothese H1 ist damit klar widerlegt; die Störung entsteht nicht in der
+      Stromversorgung.
+  - id: M2
+    procedure_ref: measurement_load_cell_bridge_013
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei, 4-poliger Wägezellenstecker von der Hauptplatine abgezogen"
+      power_source_state: "Ausgeschaltet und Sensor isoliert"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Wägezelle mechanisch unbelastet belassen; Kabel beim Messen leicht bewegt"
+      special_notes: "Stufe 1 der Wägezellen-Brückenprüfung (Eingangs-, Ausgangs- und vier Zweigwiderstände sowie Isolationsprüfung zum Aluminiumkörper)."
+    measurement_point: "Abgeklemmter Wägezellenstecker (E+/E-, S+/S-, Zweige E+-S+, E+-S-, E--S+, E--S-)"
+    reference_point: "Jeweiliger Gegenanschluss sowie Wägezellen-Metallkörper"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "Direkt an den isolierten Steckerkontakten der Wägezelle."
+    expected:
+      range_or_value: "R(E+/E-) = 1000 Ohm ±10 %; R(S+/S-) = 1000 Ohm ±10 %; alle 4 Zweige symmetrisch ca. 750 Ohm ±1 %; Isolation zum Körper > 20 MOhm (OL)"
+      classification: datasheet_value
+      basis: "Wägezellen-Datenblatt (1000-Ohm-Vollbrücke) und Wheatstone-Brückentheorie (Zweig = 0,75 * R_Nenn)."
+    measured_value: "E+/E- = 1003 Ohm; S+/S- = 1001 Ohm; 4 Zweige = 751 / 752 / 751 / 752 Ohm (stabil bei Kabelbewegung); Isolation zum Körper = OL"
+    unit: "Ohm"
+    interpretation: >
+      Alle vier Brückenzweige sind hochsymmetrisch, stabil bei leichter
+      Kabelbewegung und sauber gegen den Metallkörper isoliert. Eine
+      unterbrochene oder feuchte Wägezelle ist äußerst unwahrscheinlich.
+  - id: M3
+    procedure_ref: measurement_load_cell_bridge_013
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Eingeschaltet, Wägezelle wieder angesteckt; Messung unbelastet und mit 200-g-Prüfgewicht"
+      power_source_state: "Aktiv (V_EXC = 4,298 V DC aus M1)"
+      supply_voltage_nominal: "4,30 V DC Erregung"
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Waage ruhig aufgestellt; keine Zugluft"
+      special_notes: "Stufe 3: Differenzielles Millivolt-Signal direkt am Wägezellenstecker (VOR R12/R13) messen, während die Anzeige gleichzeitig springt!"
+    measurement_point: "Wägezellenstecker Pin S+ (vor Eingangsfilter R12)"
+    reference_point: "Wägezellenstecker Pin S- (vor Eingangsfilter R13)"
+    instrument: "Hochauflösendes Digitalmultimeter (0,01 mV Auflösung)"
+    mode: "DC Millivolt (mV DC)"
+    probe_connection: "Direkt differenziell zwischen S+ und S- am Steckverbinder."
+    expected:
+      range_or_value: "Unbelastet nahe 0 mV (±0,5 mV Nullpunkt-Offset); Signalhub bei 200 g auf 1-kg-Zelle (2,0 mV/V bei 4,30 V): ΔU = 4,30 V * 2,0 mV/V * (200/1000) = 1,72 mV"
+      classification: calculated_value
+      basis: "Formel U_diff = V_exc * Empfindlichkeit * (m / m_max) gemäß TI SLYP163 und HBM-Brückentheorie."
+    measured_value: "Unbelastet = +0.21 mV (ruhig ±0.01 mV); mit 200 g = +1.93 mV (Δ = 1.72 mV, völlig stabil), während das Display weiter um ±20 g springt!"
+    unit: "mV"
+    interpretation: >
+      Entscheidende Bisektion! Direkt am Wägezellenstecker ist das
+      Millivolt-Differenzsignal physikalisch exakt (+1,72 mV Hub für 200 g) und
+      felsenfest ruhig, während die Waagenanzeige im selben Moment wild springt!
+      Damit ist die Wägezelle (H2) zu 100 % widerlegt — der Fehler sitzt
+      zwingend zwischen Steckverbinder S+/S- und dem 24-Bit-ADC U2 (H3 oder H4).
+  - id: M4
+    procedure_ref: measurement_continuity_007
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei; Durchgangs-/Widerstandsmessung vom Stecker S+ bis direkt zum ADC-Eingangspin IN+ (und S- zu IN-) mit sanfter isolierter Kunststoffspatel-Berührung"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Gerät ausgeschaltet; ausschließlich isolierten Kunststoffspatel zur mechanischen Provokation verwendet"
+        - "Messspitze am IC-Pin und Steckerpad angesetzt (nicht direkt auf die verdächtige R12-Kappe gedrückt, um den Riss nicht zuzudrücken!)"
+      special_notes: "Prüft die gesamte Signalstrecke S+ -> R12 -> U2 IN+ und vergleicht mit der parallelen S- -> R13 -> U2 IN- Strecke."
+    measurement_point: "ADC U2 Pin IN+ (bzw. IN-)"
+    reference_point: "Wägezellenstecker-Lötpad S+ (bzw. S-)"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "Über den gesamten jeweiligen Eingangspfad inklusive 100-Ohm-Serienwiderstand R12 bzw. R13 gemessen."
+    expected:
+      range_or_value: "100 Ohm ±1 % (Wert des seriellen Filterwiderstands R12 bzw. R13)"
+      classification: circuit_dependent_reference
+      basis: "Serienwiderstand R12/R13 (Aufdruck '101' = 100 Ohm) im Eingangstiefpass."
+    measured_value: "Pfad S- über R13 zu IN- = 100.4 Ohm (stabil); Pfad S+ über R12 zu IN+ = springt bei leichtem Druck zwischen 105 Ohm, 42 kOhm und OL!"
+    unit: "Ohm"
+    interpretation: >
+      Treffer! Der S+-Eingangspfad über R12 hat eine intermittierende
+      Unterbrechung. Sobald R12 hochohmig öffnet, hängt der hochohmige
+      ADC-Eingang IN+ in der Luft („Floating Input“) und fängt 50-Hz-/Digital-
+      Störungen ein — exakt das beobachtete wilde Springen der Gewichtsanzeige!
+      Unter dem Mikroskop ist an der rechten Lötstelle von R12 ein deutlicher
+      Haarriss (kalte Lötstelle) sichtbar.
+  - id: M5
+    procedure_ref: measurement_resistance_isolated_006
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei, R12 kurz ausgelötet zur Prüfung des Bauteils selbst"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "ESD-Schutz beim Auslöten nahe dem ADC"
+      special_notes: "Trennt defekte Lötstelle von einem intern gebrochenen SMD-Widerstand."
+    measurement_point: "R12 Anschlusskappe 1"
+    reference_point: "R12 Anschlusskappe 2"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "Direkt am ausgelöteten SMD-Widerstand R12."
+    expected:
+      range_or_value: "99 Ohm bis 101 Ohm (100 Ohm ±1 %)"
+      classification: datasheet_value
+      basis: "Bauteilaufdruck '101' (100 Ohm)."
+    measured_value: 100.1
+    unit: "Ohm"
+    interpretation: >
+      Der Widerstand R12 selbst ist vollkommen intakt (100,1 Ohm). Der Fehler
+      war eindeutig die gerissene, kalte Lötstelle am Pad von R12 (H3 bestätigt,
+      H4 widerlegt).
+diagnostic_steps:
+  - step: 1
+    goal: "Stabilität und Rauscharmut der Erreger-/Analogversorgung prüfen."
+    why_this_step_first_or_next: "Ohne stabile Referenz-/Erregerspannung sind alle weiteren Messungen an der Wägezelle nicht aussagekräftig."
+    measurement_ref: M1
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: contradicted
+        evidence_ref: M1
+        reason: "V_EXC beträgt stabile 4,298 V DC bei nur 3,5 mV_pp Ripple."
+    next_decision: "Wägezelle abstecken und Brückensymmetrie sowie Isolation stromlos prüfen (M2)."
+  - step: 2
+    goal: "Elektrische Integrität der Dehnungsmessstreifen-Vollbrücke prüfen."
+    why_this_step_first_or_next: "Schließt Drahtbruch, defekte DMS und Feuchtigkeit im Sensor zuverlässig aus."
+    measurement_ref: M2
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: weakened
+        evidence_ref: M2
+        reason: "Alle vier Brückenzweige sind symmetrisch (751–752 Ohm) und zum Gehäuse isoliert."
+    next_decision: "Differenzielles mV-Signal im laufenden Betrieb direkt am Wägezellenstecker (vor dem Eingangsfilter) messen (M3)."
+  - step: 3
+    goal: "Eindeutige Bisektion zwischen Wägezelle und Platinen-Eingangspfad/ADC im laufenden Betrieb."
+    why_this_step_first_or_next: "Zeigt live, ob die Instabilität bereits am Sensorausgang entsteht oder erst dahinter auf der Platine."
+    measurement_ref: M3
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: contradicted
+        evidence_ref: M3
+        reason: "Differenzsignal am Stecker ist exakt (1,72 mV Hub für 200 g) und absolut ruhig, während das Display springt."
+      - hypothesis_id: H3
+        new_status: supported
+        evidence_ref: M3
+        reason: "Der Fehler entsteht zwingend hinter dem Steckverbinder auf dem Weg zum oder im ADC."
+    next_decision: "Eingangspfade S+/S- bis direkt zu den ADC-Pins IN+/IN- auf Widerstand und Druckempfindlichkeit prüfen (M4)."
+  - step: 4
+    goal: "Unterbrechung oder Übergangswiderstand im S+/S--Eingangsfilter lokalisieren."
+    why_this_step_first_or_next: "Prüft den wahrscheinlichsten passiven Pfad, bevor ein aufwendiger Tausch des 24-Bit-ADCs U2 erwogen wird."
+    measurement_ref: M4
+    hypothesis_updates:
+      - hypothesis_id: H3
+        new_status: supported
+        evidence_ref: M4
+        reason: "Pfad S+ über R12 springt zwischen 105 Ohm und OL; unter Mikroskop gerissene Lötstelle an R12 sichtbar."
+      - hypothesis_id: H4
+        new_status: contradicted
+        evidence_ref: M4
+        reason: "Ein schwebender ADC-Eingang erklärt das Symptom vollständig ohne ADC-Defekt."
+    next_decision: "R12 isoliert prüfen (M5), sauber neu einlöten, Flussmittel reinigen und Waage kalibriert verifizieren."
+  - step: 5
+    goal: "Prüfen, ob R12 selbst defekt ist oder ausschließlich die Lötstelle gerissen war."
+    why_this_step_first_or_next: "Stellt sicher, dass kein angebrochener SMD-Widerstand wieder eingelötet wird."
+    measurement_ref: M5
+    hypothesis_updates:
+      - hypothesis_id: H3
+        new_status: supported
+        evidence_ref: M5
+        reason: "R12 misst isoliert saubere 100,1 Ohm; die kalte/gerissene Lötstelle ist alleinige Fehlerursache."
+    next_decision: "R12 und benachbarte Lötstellen (R13, C11, Steckleiste) fachgerecht nachlöten, hochohmigen Bereich rückstandsfrei reinigen und Wägetest durchführen."
+root_cause:
+  status: confirmed
+  description: >
+    Gerissene kalte Lötstelle am 100-Ohm-Eingangs-Serienwiderstand R12 im
+    differenziellen S+-Signalpfad zum 24-Bit-ADC U2. Der intermittierende Bruch
+    ließ den hochohmigen ADC-Eingang schweben (Floating Input), was die massiven
+    Anzeigeschwankungen verursachte.
+  supporting_evidence:
+    - OBS-1
+    - M1
+    - M2
+    - M3
+    - M4
+    - M5
+  underlying_cause_check: >
+    Benachbarte Lötstellen im Analogeingang (R13, C11, Steckverbinder) unter
+    Mikroskop kontrolliert und präventiv nachgelötet; hochohmige Leiterbahnen
+    mit hochreinem Isopropanol von jeglichen Flussmittelresten gereinigt, um
+    Leckströme zu vermeiden.
+repair:
+  status: performed_simulated
+  action: >
+    Pads von R12 gereinigt, R12 sauber mit frischem Lot neu eingelötet,
+    Steckleiste und R13/C11 nachgelötet sowie den gesamten ADC-Eingangsbereich
+    mit Isopropanol gereinigt und vollständig getrocknet.
+  precautions_before_power_on:
+    - "Pfad S+ zu U2 IN+ (100,2 Ohm) und S- zu U2 IN- (100,3 Ohm) unter leichtem isoliertem Druck stabil verifiziert."
+    - "Vollständige Trocknung des Reinigungsmittels im hochohmigen Analogeingang abgewartet."
+verification:
+  status: passed_simulated
+  results:
+    - "Simulierte Messung (fictional_training_value): Nullpunkt nach Einschalten und 5 min Aufwärmzeit stabil bei 0,00 g (±0,01 g, kein Springen)."
+    - "Mehrfache Wägung mit 200,00-g-Prüfgewicht reproduzierbar 200,00 g ±0,02 g; kein Ansprechen mehr auf leichtes Klopfen am Gehäuse."
+    - "Linearitätsprüfung bei 100 g, 200 g und 500 g innerhalb der fiktiven Waagenspezifikation."
+sources:
+  - SRC-AN-TI-SLYP163
+  - SRC-STD-HBM-WHEATSTONE
+  - SRC-GH-STRONGTRAK
+  - SRC-GH-DEADBOARD
+  - SRC-GH-CIRCUITLENS

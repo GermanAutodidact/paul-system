@@ -1,0 +1,323 @@
+case_id: pcb_low_rail_resistance_001
+title: "Platine: Auffälliger Widerstand zwischen Versorgung und Masse (Abgrenzung regulär niederohmige Core-Rail vs. echter Kurzschluss auf 3,3-V-Schiene)"
+case_type: fictional_training_case
+status: verified
+device:
+  category: measurement_devices
+  model: "Training-Embedded-Steuermodul EMB-SOC4 (Fiktives Schulungsmodell)"
+  board_designation: "EMBSOC4-MAIN-SIM"
+  hardware_revision: "Rev 2.3 (Simuliert)"
+  architecture_ref: arch_mcu_control_board
+symptom:
+  description: >
+    Die Embedded-Steuerplatine startet nicht; ein vorheriger Schnelltest eines
+    Technikers im Durchgangsprüfer-Modus meldete an der 1,1-V-SoC-Core-Schiene
+    (+1V1_CORE) einen akustischen Piepton und ~2,6 Ohm gegen Masse, woraufhin
+    fälschlich ein irreparabler SoC-Kurzschluss vermutet wurde.
+  onset_context: >
+    Laut fiktivem Werkstattauftrag fiel das Gerät nach dem Anstecken einer
+    externen Feldbus-Leitung (RS-485/CAN) im laufenden Betrieb aus. Bevor die
+    teure Hauptplatine als Totalschaden verworfen wird, soll systematisch geprüft
+    werden, ob +1V1_CORE tatsächlich kurzgeschlossen ist.
+observations:
+  - id: OBS-1
+    description: "Beim Anlegen von 12,0 V am strombegrenzten Labornetzteil (500 mA Limit) bleiben alle Status-LEDs aus; Stromaufnahme springt kurz auf 480 mA und fällt periodisch ab (Hiccup-Verhalten)."
+    observation_type: functional
+  - id: OBS-2
+    description: "Die Platine besitzt zwei zentrale Abwärtswandler: U1/L1 erzeugt +1V1_CORE (1,1 V / bis 4 A laut SoC-Datenblatt) und U2/L2 erzeugt +3V3_IO (3,3 V / bis 1,5 A für I/O, Flash und Bus-Transceiver U5)."
+    observation_type: visual
+  - id: OBS-3
+    description: "Keine äußerlich sichtbaren Brandschäden am SoC oder an den Buck-Wandlern; neben der externen Feldbus-Klemme sitzt der 3,3-V-gespeiste Bus-Transceiver U5."
+    observation_type: visual
+architecture:
+  architecture_id: arch_mcu_control_board
+  known_blocks:
+    - "12-V-DC-Eingang -> Schutzschaltung -> Haupt-Power-Tree"
+    - "Buck-Wandler U2 + Induktivität L2 -> +3V3_IO (versorgt I/O-Bank, Peripherie und Bus-Transceiver U5; liefert Enable-Signal für U1!)"
+    - "Buck-Wandler U1 + Induktivität L1 -> +1V1_CORE (Hochstrom-Core-Versorgung des SoC, Nennstrom bis 4 A)"
+    - "SoC/MCU-Hauptprozessor und externe Feldbus-Schnittstelle mit Transceiver U5"
+  unknown_details:
+    - "Kein Referenzwert einer identischen Vergleichsplatine für den Kaltwiderstand von +1V1_CORE vorhanden; Bewertung muss daher aus Schaltungsarchitektur, Polaritäts-/Diodenprüfung und Power-Tree-Analyse erfolgen."
+possible_causes:
+  - "Echter Kurzschluss auf +1V1_CORE (defektes SoC oder MLCC)"
+  - "Regulär niederohmiger Eigenwiderstand der 1,1-V-/4-A-Core-Schiene (Fehlalarm durch Durchgangspieper!); eigentlicher Kurzschluss sitzt auf einer anderen Schiene (+3V3_IO, z. B. durch beschädigten Bus-Transceiver U5 nach Feldbus-Ereignis)"
+  - "Defekter Buck-Wandler U2 (Quellseite auf +3V3_IO kurzgeschlossen)"
+hypotheses:
+  - id: H1
+    priority: 2
+    rationale: "Wurde vom Vorprüfer allein aufgrund eines Durchgangs-Pieptons (~2,6 Ohm) vermutet — muss methodisch per Polaritäts-, Dioden- und Parallelrail-Prüfung verifiziert werden, statt blind ein SoC-Todesurteil auszusprechen."
+    description: "Harter Kurzschluss auf der 1,1-V-SoC-Core-Schiene (+1V1_CORE, defektes SoC oder MLCC)."
+    status: contradicted
+    evidence:
+      - M1
+      - M2
+      - M5
+  - id: H2
+    priority: 1
+    rationale: "Ein 1,1-V-/4-A-SoC-Core weist im intakten Zustand häufig wenige Ohm auf (weit unterhalb der DMM-Piepschwelle von ~30–50 Ohm!). Gleichzeitig passt der Ausfall beim Anstecken des Feldbusses kausal viel besser zu einem Schaden auf +3V3_IO (Transceiver U5)."
+    description: "2,6–3,1 Ohm auf +1V1_CORE sind reguläres Verhalten einer niedervoltigen Hochstrom-Core-Schiene; der eigentliche Kurzschluss liegt auf der Lastseite von +3V3_IO (z. B. Bus-Transceiver U5)."
+    status: supported
+    evidence:
+      - OBS-2
+      - OBS-3
+      - M1
+      - M2
+      - M3
+      - M4
+      - M5
+  - id: H3
+    priority: 3
+    rationale: "Falls ein Kurzschluss auf +3V3_IO vorliegt, muss sauber zwischen Quellseite (Buck-Wandler U2) und Lastseite (MLCCs / U5) getrennt werden."
+    description: "Kurzschluss auf der Quellseite des +3V3_IO-Buck-Wandlers U2."
+    status: contradicted
+    evidence:
+      - M3
+measurements:
+  - id: M1
+    procedure_ref: measurement_resistance_incircuit_005
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Vollständig ausgeschaltet, spannungsfrei und entladen (V DC = 0,00 V geprüft)"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Messleitungswiderstand (0,2 Ohm) per REL-Taste abgezogen"
+        - "Bewusst numerische Ohm-Messung in BEIDEN Polaritäten plus Diodentest statt bloßem Durchgangspieper"
+      special_notes: "Prüft den vom Vorprüfer beanstandeten +1V1_CORE-Wert methodisch statt reflexartig."
+    measurement_point: "Induktivität L1 Ausgangsseite (+1V1_CORE)"
+    reference_point: "Platinen-GND"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm) & Diode Test (V)"
+    probe_connection: "Messung 1: rot an +1V1_CORE, schwarz an GND; Messung 2: Polarität getauscht; zusätzlich Diodentest (rot an GND)."
+    expected:
+      range_or_value: "Kein pauschaler Sollwert; Plausibilität für 1,1 V / 4 A SoC-Core: regulär oft einstelliger Ohm-Bereich mit leichter Polaritätsasymmetrie und > 0,04 V im Diodentest (im Gegensatz zu ~0,000–0,2 Ohm bei hartem Kurzschluss)"
+      classification: typical_experience_value
+      basis: "Halbleiterphysik niedervoltiger Hochstrom-Core-Schienen (CircuitLens-/Triage-Prinzip: Piepschwelle des DMM ist kein Kurzschlusskriterium)."
+    measured_value: "Rot an Rail = 3.1 Ohm; Schwarz an Rail = 2.6 Ohm (asymmetrisch!); Diodentest (rot an GND) = 0.072 V"
+    unit: "Ohm / V"
+    interpretation: >
+      Die deutliche Polaritätsasymmetrie (3,1 Ohm vs. 2,6 Ohm) und 0,072 V im
+      Diodentest (statt ~0,002 V) sprechen klar gegen einen metallischen
+      Kurzschluss und sind voll kompatibel mit einer gesunden 1,1-V-/4-A-Core-Schiene!
+      Hypothese H1 wird stark abgeschwächt; nun müssen zwingend die ÜBRIGEN
+      Schienen des Power Trees vermessen werden.
+  - id: M2
+    procedure_ref: measurement_resistance_incircuit_005
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei und entladen"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Messleitungswiderstand per REL-Taste genullt"
+      special_notes: "Systematische Prüfung der zweiten Hauptschiene (+3V3_IO) im Power Tree."
+    measurement_point: "Induktivität L2 Ausgangsseite (+3V3_IO)"
+    reference_point: "Platinen-GND"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm) & Diode Test (V)"
+    probe_connection: "In beiden Polaritäten sowie im Diodentest zwischen +3V3_IO und GND gemessen."
+    expected:
+      range_or_value: "3,3-V-I/O-Schiene typischerweise deutlich höherohmig (> 500 Ohm, steigend bei Kondensatorladung) und Diodentest ca. 0,35–0,65 V (rot an GND)"
+      classification: typical_experience_value
+      basis: "Elektrische Charakteristik einer 3,3-V-I/O-Schiene (im Kontrast zur 1,1-V-Hochstrom-Core-Rail)."
+    measured_value: "Beide Polaritäten = 0.25 Ohm (völlig symmetrisch!); Diodentest = 0.002 V in beide Richtungen"
+    unit: "Ohm / V"
+    interpretation: >
+      Hier liegt der echte, harte Kurzschluss! 0,25 Ohm symmetrisch und 0,002 V
+      im Diodentest auf einer 3,3-V-I/O-Schiene sind zweifelsfrei ein Defekt.
+      Weil +3V3_IO im Power Tree zugleich das Enable-Signal für U1 (+1V1_CORE)
+      liefert, erklärt dieser eine Fehler auch, warum das gesamte Board im
+      Hiccup-Modus blieb (OBS-1).
+  - id: M3
+    procedure_ref: measurement_resistance_incircuit_005
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei; Serien-Induktivität L2 auf der +3V3_IO-Schiene einseitig angehoben (Abschnitts-Isolation)"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Pads von L2 vorsichtig ohne mechanische Belastung getrennt"
+      special_notes: "Topologische Halbierung zwischen Quellseite (Buck U2) und Lastseite (+3V3_IO Verbraucher/MLCCs/U5)."
+    measurement_point: "L2 Pad 1 (Quellseite Buck U2) und L2 Pad 2 (Lastseite +3V3_IO)"
+    reference_point: "Platinen-GND"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "Beide elektrisch getrennten Pads von L2 einzeln gegen GND gemessen."
+    expected:
+      range_or_value: "Nur eine der beiden getrennten Seiten trägt den 0,25-Ohm-Kurzschluss"
+      classification: circuit_dependent_reference
+      basis: "Serielle Trennung des Buck-Ausgangspfads an Induktivität L2."
+    measured_value: "Quellseite (U2) = 19.2 kOhm; Lastseite (+3V3_IO) = 0.24 Ohm"
+    unit: "Ohm"
+    interpretation: >
+      Der Buck-Wandler U2 ist intakt (H3 widerlegt); der Kurzschluss sitzt
+      eindeutig auf der Lastseite von +3V3_IO.
+  - id: M4
+    procedure_ref: measurement_voltage_drop_003
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Strombegrenzte Einspeisung ausschließlich auf der isolierten +3V3_IO-Lastseite (1,0 V max., 350 mA Limit)"
+      power_source_state: "Labornetzteil im CC-Modus bei 350 mA (Klemmenspannung 0,11 V)"
+      supply_voltage_nominal: "1,0 V Begrenzung (weit unter 3,3 V Nennspannung)"
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Vorab Widerstand zwischen +12V_IN und +3V3_IO (OL) sowie +3V3_IO und +1V1_CORE (> 5 kOhm) geprüft, um Fremdeinkopplung auszuschließen"
+        - "Spannung streng auf 1,0 V begrenzt; 350 mA schont Leiterbahnen"
+      special_notes: "Kelvin-/Millivolt-Gradientenmessung plus Wärmebildlokalisierung auf der +3V3_IO-Lastseite."
+    measurement_point: "VDD-Pins entlang +3V3_IO (Flash U4, SoC-I/O-Bank, Feldbus-Transceiver U5)"
+    reference_point: "Platinen-GND nahe Einspeisepunkt"
+    instrument: "Digitalmultimeter (mV DC) + Wärmebildkamera"
+    mode: "DC Voltage (mV DC)"
+    probe_connection: "Schwarze Spitze fest an GND; rote Spitze an U4 VDD (106 mV), SoC VDDIO (102 mV), U5 VCC (82 mV)."
+    expected:
+      range_or_value: "Kleinster Spannungsabfall und höchster lokaler Temperaturanstieg exakt am kurzgeschlossenen Bauteil"
+      classification: calculated_value
+      basis: "Leiterbahn-Spannungsabfall (U = I * R_trace) plus lokale Verlustleistung (P = I^2 * R_short)."
+    measured_value: 82
+    unit: "mV"
+    interpretation: >
+      Der Spannungsabfall fällt in Richtung des Feldbus-Transceivers U5 deutlich
+      auf 82 mV ab, und die Wärmebildkamera zeigt einen scharf begrenzten
+      Hotspot (+6 °C) ausschließlich am Gehäuse von U5 — exakt passend zum
+      Anwenderbericht (Ausfall beim Anstecken der Feldbus-Leitung).
+  - id: M5
+    procedure_ref: measurement_resistance_isolated_006
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei; Feldbus-Transceiver U5 ausgelötet"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "ESD-Schutz beim Auslöten von U5"
+      special_notes: "Bestätigt den Defekt isoliert an U5 sowie die vollständige Genesung der +3V3_IO-Schiene."
+    measurement_point: "Ausgelötetes IC U5 (VCC zu GND) sowie Platine +3V3_IO Lastseite"
+    reference_point: "U5 GND bzw. Platinen-GND"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm) & Diode Test (V)"
+    probe_connection: "Isoliert an U5 sowie erneut auf der Platine zwischen +3V3_IO und GND."
+    expected:
+      range_or_value: "Intakter Transceiver: hochohmig / typ. Diodenabfall; Platine +3V3_IO ohne Kurzschluss: > 1 kOhm steigend"
+      classification: datasheet_value
+      basis: "Datenblatt des 3,3-V-Feldbus-Transceivers."
+    measured_value: "U5 isoliert VCC–GND = 0.19 Ohm; Platine +3V3_IO Lastseite = 26.4 kOhm (steigend), Diodentest = 0.49 V"
+    unit: "Ohm / V"
+    interpretation: >
+      Der Bus-Transceiver U5 war die alleinige Kurzschlussursache (0,19 Ohm).
+      Die +3V3_IO-Schiene ist nach dem Ausbau vollkommen gesund, und das teure
+      SoC (dessen 2,6-Ohm-Core-Rail anfangs fälschlich als tot abgetan wurde!)
+      hat den Vorfall unbeschadet überstanden!
+diagnostic_steps:
+  - step: 1
+    goal: "Den vom Vorprüfer gemeldeten 'Kurzschluss' auf +1V1_CORE objektiv statt per Piepton bewerten."
+    why_this_step_first_or_next: "Verhindert die sofortige Fehldiagnose 'SoC tot'; Polaritäts- und Diodenprüfung liefern in 30 Sekunden belastbare Evidenz."
+    measurement_ref: M1
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: weakened
+        evidence_ref: M1
+        reason: "3,1 Ohm vs. 2,6 Ohm (asymmetrisch) und 0,072 V im Diodentest sind typisch für eine gesunde 1,1-V-/4-A-Core-Rail, kein metallischer 0-Ohm-Kurzschluss."
+      - hypothesis_id: H2
+        new_status: supported
+        evidence_ref: M1
+        reason: "Der Durchgangspieper hat einen regulär niederohmigen Hochstrompfad fehlgedeutet."
+    next_decision: "Die weiteren Versorgungsschienen des Power Trees systematisch prüfen — beginnend mit +3V3_IO (M2)."
+  - step: 2
+    goal: "Tatsächlichen Kurzschluss im Power Tree identifizieren."
+    why_this_step_first_or_next: "Das Hiccup-Verhalten (OBS-1) erfordert einen echten Überstrompfad auf einer anderen Schiene."
+    measurement_ref: M2
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: supported
+        evidence_ref: M2
+        reason: "+3V3_IO zeigt symmetrische 0,25 Ohm und 0,002 V im Diodentest — eindeutiger harter Kurzschluss."
+      - hypothesis_id: H1
+        new_status: contradicted
+        evidence_ref: M2
+        reason: "Die Blockade des Power Trees erklärt sich vollständig über die kurzgeschlossene +3V3_IO-Schiene."
+    next_decision: "Induktivität L2 einseitig anheben, um Quellseite (U2) und Lastseite von +3V3_IO zu trennen (M3)."
+  - step: 3
+    goal: "Kurzschluss auf +3V3_IO zwischen Buck-Wandler U2 und nachgelagerten Verbrauchern halbieren."
+    why_this_step_first_or_next: "Saubere Abschnitts-Isolation vor jeder externen Stromeinspeisung."
+    measurement_ref: M3
+    hypothesis_updates:
+      - hypothesis_id: H3
+        new_status: contradicted
+        evidence_ref: M3
+        reason: "Quellseite von U2 misst hochohmige 19,2 kOhm."
+      - hypothesis_id: H2
+        new_status: supported
+        evidence_ref: M3
+        reason: "Der 0,24-Ohm-Kurzschluss verbleibt eindeutig auf der Lastseite."
+    next_decision: "Strombegrenzte Millivolt- und Wärmebildlokalisierung (max. 1,0 V / 350 mA) auf der +3V3_IO-Lastseite durchführen (M4)."
+  - step: 4
+    goal: "Exaktes kurzgeschlossenes Bauteil auf der verzweigten +3V3_IO-Schiene punktgenau bestimmen."
+    why_this_step_first_or_next: "Vermeidet wahlloses Auslöten von Entkoppelkondensatoren oder des SoCs."
+    measurement_ref: M4
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: supported
+        evidence_ref: M4
+        reason: "Millivolt-Minimum (82 mV) und thermischer Hotspot (+6 °C) zeigen punktgenau auf Bus-Transceiver U5."
+    next_decision: "U5 auslöten und isoliert sowie auf der Platine gegenprüfen (M5)."
+  - step: 5
+    goal: "Defekt an U5 isoliert bestätigen und Gesundheit des Gesamtsystems absichern."
+    why_this_step_first_or_next: "Zwingende Bestätigung vor dem Wiedereinlöten von L2 und Bestromung."
+    measurement_ref: M5
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: supported
+        evidence_ref: M5
+        reason: "U5 isoliert 0,19 Ohm; Platine +3V3_IO ohne U5 bei 26,4 kOhm / 0,49 V."
+    next_decision: "L2 wieder einlöten, ESD-Schutz am Feldbus prüfen, U5 ersetzen und alle Schienen inkl. +1V1_CORE unter realem Betrieb verifizieren."
+root_cause:
+  status: confirmed
+  description: >
+    Durch ESD-/Überspannungsimpuls beim Hot-Plugging der Feldbus-Leitung
+    durchgeschlagener 3,3-V-Bus-Transceiver U5 (0,19 Ohm VCC–GND), der die
+    +3V3_IO-Schiene kurzschloss und den gesamten Power Tree im Hiccup-Schutz
+    hielt. Die ursprünglich verdächtigte +1V1_CORE-Schiene (2,6–3,1 Ohm) war
+    vollständig intakt und lediglich ein regulär niederohmiger Hochstrompfad.
+  supporting_evidence:
+    - OBS-1
+    - OBS-2
+    - OBS-3
+    - M1
+    - M2
+    - M3
+    - M4
+    - M5
+  underlying_cause_check: >
+    Externe Feldbus-Schutzbeschaltung (TVS-Array und Serienwiderstände an den
+    Busklemmen A/B) geprüft; Potenzialausgleich zwischen Steuermodul und
+    Feldbus-Gegenstelle dokumentiert; Bedienhinweis ergänzt (Feldbus nur
+    spannungsfrei stecken).
+repair:
+  status: performed_simulated
+  action: >
+    Induktivität L2 wieder sauber eingelötet und defekten 3,3-V-Feldbus-Transceiver
+    U5 durch typgleiches Ersatz-IC mit integriertem ESD-Schutz ersetzt.
+  precautions_before_power_on:
+    - "Stromlose Kontrolle beider Schienen: +3V3_IO = 24 kOhm steigend (0,49 V Diode), +1V1_CORE unverändert 2,6/3,1 Ohm (0,072 V Diode)."
+    - "Erstes Einschalten am strombegrenzten Labornetzteil (12,0 V DC, 400 mA Limit)."
+verification:
+  status: passed_simulated
+  results:
+    - "Simulierte Messung (fictional_training_value): Stromaufnahme bei 12,0 V DC = 165 mA stabil (kein Hiccup)."
+    - "Simulierte Versorgungsschienen: +3V3_IO = 3,31 V DC, +1V1_CORE = 1,10 V DC — endgültiger Beweis, dass die 2,6-Ohm-Core-Schiene vollkommen gesund war!"
+    - "SoC bootet vollständig, Status-LEDs aktiv und Feldbus-Kommunikation (Tx/Rx) fehlerfrei verifiziert."
+sources:
+  - SRC-GH-CIRCUITLENS
+  - SRC-GH-DEADBOARD
+  - SRC-GH-BDFIX
+  - SRC-GH-EEVBLOG-WIKI
+  - SRC-AN-TI-SBVA094
+  - SRC-STD-IEC61010-FLUKE

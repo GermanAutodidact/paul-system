@@ -1,0 +1,35 @@
+{
+  "skill_name": "code-analyse",
+  "version": "1.2-DE",
+  "cases": [
+    {
+      "id": "eval-01-pack-local-webapp",
+      "prompt": "Bereite meine lokale Web-App in D:\\Projekte\\mein-shop für eine Zweitmeinung bei externen KIs vor.",
+      "expected_modules": ["SKILL.md", "scripts/pack_for_ai.py", "resources/prompts/upgrade_protocol.md"],
+      "must_contain": ["pack_for_ai.py", "--compress", "Secretlint", "Top-5"],
+      "must_not_contain": ["--no-security-check"]
+    },
+    {
+      "id": "eval-02-pack-remote-github",
+      "prompt": "Erzeuge aus dem GitHub-Projekt https://github.com/example/demo-app ein strukturiertes Übergabe-Paket zur Architektur-Bewertung.",
+      "expected_modules": ["SKILL.md", "scripts/pack_for_ai.py"],
+      "must_contain": ["--remote", "upgrade_protocol.md", "KI-Kontextfenster"],
+      "must_not_contain": []
+    },
+    {
+      "id": "eval-03-security-template",
+      "prompt": "Packe mein Backend-Repo so zusammen, dass externe Modelle gezielt Schwachstellen bei Authentifizierung und Eingaben finden.",
+      "expected_modules": ["SKILL.md", "scripts/pack_for_ai.py", "resources/prompts/security_audit.md"],
+      "must_contain": ["--instruction security", "OWASP"],
+      "must_not_contain": ["--no-security-check"]
+    },
+    {
+      "id": "eval-04-out-of-scope-direct-bugfix",
+      "should_trigger": false,
+      "prompt": "Behebe diesen einzelnen Syntaxfehler direkt in meiner Datei app.py und mach einen Git-Commit.",
+      "expected_modules": [],
+      "must_contain": [],
+      "must_not_contain": ["pack_for_ai.py"]
+    }
+  ]
+}

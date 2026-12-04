@@ -1,0 +1,38 @@
+research_outline:
+  topic: "Game-Programmierung mit KI und autonomen Agenten — Fokus Agenten-Architektur (Stand August 2026)"
+  goal: "Aktuellster Überblick (max 15 Tage alte Quellen, ab 01.08.2026): Agenten-Frameworks, Orchestrierung, Workflows im Game-Dev"
+  date: "2026-08-15"
+  max_source_age_days: 15
+  nodes:
+    - id: n1
+      title: "Agenten-Architektur im Game-Dev (Loops, Subagenten, MCP)"
+      questions:
+        - "Welche Agenten-Architekturen (Main+Subagent, Orchestrator, Loops, Pläne, TDD-Loops) werden aktuell für Spielcode eingesetzt?"
+        - "MCP-Server/Tools für Game-Engines (Unity/Unreal/Godot-MCP) — neue Releases, Integrationen, Workflows?"
+        - "Was erschien in den letzten 15 Tagen an Agenten-Frameworks/-Updates relevant für Game-Programmierung?"
+      sources: [web, github, reddit]
+    - id: n2
+      title: "Autonome Agenten, die ganze Spiele bauen"
+      questions:
+        - "Welche Projekte zeigen autonome Agenten/Multi-Agent-Systeme, die komplett Spiele entwickeln (KI-Game-Jams, Agent-Swarms)?"
+        - "Was sind aktuelle Ergebnisse/Limits (Codebase-Größe, Iterationsschleifen, Fehlerkorrektur, Speicher/State-Handling)?"
+        - "Wie orchestrieren sie Verifikation (Tests, Build-Loops) und wie halten sie Kontext über lange Sessions?"
+      sources: [web, github, reddit]
+    - id: n3
+      title: "LLM-gesteuerte Inhalte im Game-Dev (Assets, PCG, NPCs)"
+      questions:
+        - "Aktuelle KI-Pipelines für 3D-Modelle, Texturen, Audio und Level-Design — neue Tools/Paper seit 01.08.2026?"
+        - "LLM-gesteuerte prozedurale Generierung (PCG) und NPC-/Agenten-Sandboxen — neueste Beispiele?"
+        - "Wie integrieren Agenten diese Pipelines (Asset-Pipelines als Agent-Tools)?"
+      sources: [web, github, arxiv]
+    - id: n4
+      title: "Praxiserfahrungen & Community (letzte 15 Tage)"
+      questions:
+        - "Was berichten Devs aktuell auf r/gamedev, r/aigamedev, HN über Agenten-gestützte Spieleentwicklung?"
+        - "Erfolgs-/Fail-Stories, veröffentlichte Spiele/Milestones in Aug 2026 — mit konkreten Zahlen?"
+        - "Best Practices: welche Agenten-Workflows (Subagenten, Human-in-the-Loop, CI-Builds) funktionieren real?"
+      sources: [reddit, web]
+  output:
+    format: markdown
+    location: "C:\\Users\\elect\\.config\\opencode\\knowledge\\GAME_DEV_KI_AGENTEN_2026-08.md"
+    citation_rule: "mindestens 3 unabhängige Quellen pro Kern-Claim, alle max 15 Tage alt"

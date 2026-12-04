@@ -1,0 +1,284 @@
+case_id: control_board_missing_rail_001
+title: "Steuerplatine: Versorgungsspannung fehlt (Ausgelöste Eingangssicherung infolge kurzgeschlossener TVS-Schutzdiode)"
+case_type: fictional_training_case
+status: verified
+device:
+  category: measurement_devices
+  model: "Training-Steuerplatine CTRL-24M (Fiktives Schulungsmodell)"
+  board_designation: "CTRL24M-REV3-SIM"
+  hardware_revision: "Rev 3.0 (Simuliert)"
+  architecture_ref: arch_mcu_control_board
+symptom:
+  description: >
+    Die 24-V-gespeiste Mikrocontroller-Steuerplatine zeigt nach dem Einschalten
+    keinerlei Reaktion; alle Status-LEDs bleiben dunkel und die angeschlossenen
+    Aktoren/Schnittstellen reagieren nicht.
+  onset_context: >
+    Laut fiktivem Wartungsprotokoll trat der Ausfall nach einer Wartungsarbeit
+    am 24-V-Schaltschranknetzteil auf (Verdacht auf kurzzeitige Überspannung
+    bzw. Spannungsspitze beim Wiedereinschalten).
+observations:
+  - id: OBS-1
+    description: "Status-LEDs (+5V_OK und MCU_RUN) bleiben bei anliegender 24-V-Versorgung vollständig aus."
+    observation_type: visual
+  - id: OBS-2
+    description: "Am Eingangsklemmenblock befinden sich SMD-Sicherung F1 (2 A), unidirektionale TVS-Schutzdiode D1 (Aufdruck 28-V-Stand-off-Typ) sowie nachgelagert ein 24-V-zu-5-V-Buck-Wandler U1 (mit Induktivität L1) und ein 3,3-V-LDO U2."
+    observation_type: visual
+  - id: OBS-3
+    description: "Keine offensichtlich verbrannten ICs oder geschmolzenen Bauteile mit bloßem Auge sichtbar."
+    observation_type: visual
+architecture:
+  architecture_id: arch_mcu_control_board
+  known_blocks:
+    - "DC-Eingangsklemme (24 V DC nominal), SMD-Sicherung F1 (2 A), TVS-Schutzdiode D1 -> geschützte Schiene +24V_PROT"
+    - "Abwärtswandler (Buck) U1 + Induktivität L1 -> Zwischenschiene +5V_SYS (Sollwert 5,0 V laut U1-Feedbackteiler)"
+    - "Linearregler U2 -> Logikschiene +3V3_MCU (Sollwert 3,3 V laut U2-Datenblatt)"
+    - "Mikrocontroller, Reset-Supervisor und Kommunikations-Peripherie"
+  unknown_details:
+    - "Exakter Überspannungsimpuls aus dem Schaltschrank wurde nicht aufgezeichnet; Zustand des externen 24-V-Netzteils muss vor Wiederinbetriebnahme separat geprüft werden."
+possible_causes:
+  - "Fehlende externe 24-V-Speisung oder ausgelöste Eingangssicherung F1 (wahrscheinlich infolge kurzgeschlossener TVS-Diode D1 oder defektem Buck-IC U1)"
+  - "Defekter 5-V-Buck-Wandler U1 (kein Enable, interner Defekt oder offene Induktivität L1)"
+  - "Kurzschluss auf der +5V_SYS- oder +3V3_MCU-Schiene treibt U1 in Überstromabschaltung"
+  - "Defekter 3,3-V-LDO U2 (5 V vorhanden, 3,3 V fehlt)"
+hypotheses:
+  - id: H1
+    priority: 1
+    rationale: "Nach vermutetem Netzteil-Überspannungsereignis sind Eingangssicherung F1 und TVS-Schutzdiode D1 die primären Schutzbarrieren; eine Messung in der Mitte des Versorgungsbaums (+5V_SYS) und am Eingang (+24V_PROT) grenzt den Fehler rasch ein."
+    description: "Eingangssicherung F1 hat ausgelöst, weil TVS-Schutzdiode D1 nach Überspannung/Verpolung kurzgeschlossen wurde."
+    status: supported
+    evidence:
+      - OBS-1
+      - OBS-2
+      - M1
+      - M2
+      - M3
+      - M4
+  - id: H2
+    priority: 2
+    rationale: "F1 könnte auch durch einen kurzgeschlossenen High-Side-MOSFET im Buck-Wandler U1 ausgelöst haben."
+    description: "Defekter 24-V-zu-5-V-Buck-Wandler U1 (Eingangskurzschluss oder fehlende Wandlung trotz anliegender +24V_PROT)."
+    status: contradicted
+    evidence:
+      - M4
+  - id: H3
+    priority: 3
+    rationale: "Ein nachgelagerter Kurzschluss auf 5 V oder 3,3 V würde +5V_SYS ebenfalls auf 0 V ziehen, allerdings bei intakter +24V_PROT-Eingangsschiene."
+    description: "Kurzschluss auf +5V_SYS oder +3V3_MCU blockiert den Buck-Wandler."
+    status: contradicted
+    evidence:
+      - M2
+      - M3
+  - id: H4
+    priority: 4
+    rationale: "Wenn +5V_SYS bereits fehlt, kann U2 keine 3,3 V erzeugen."
+    description: "Isolierter Defekt des 3,3-V-Linearreglers U2."
+    status: contradicted
+    evidence:
+      - M1
+measurements:
+  - id: M1
+    procedure_ref: measurement_dc_voltage_rail_001
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Eingeschaltet über strombegrenztes Labornetzteil (24,0 V DC, 300 mA Limit)"
+      power_source_state: "Labornetzteil angeschlossen (Stromanzeige = 0 mA)"
+      supply_voltage_nominal: "5,0 V DC (aus U1-Feedbackteiler R1/R2 berechnet)"
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Schutzkleinspannung 24 V DC; Strombegrenzung am Labornetzteil schützt vor Folgeschäden"
+      special_notes: "Bisektion in der Mitte des Versorgungsbaums (+5V_SYS)."
+    measurement_point: "Ausgangsseite Induktivität L1 (+5V_SYS)"
+    reference_point: "Platinen-GND am Eingangsklemmenblock"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "DC Voltage (V DC)"
+    probe_connection: "Schwarze Messspitze an GND, rote Messspitze an +5V_SYS."
+    expected:
+      range_or_value: "4,85 V bis 5,15 V DC (5,0 V ±3 %)"
+      classification: calculated_value
+      basis: "Berechnet aus U1-Referenzspannung V_FB = 0,80 V (Datenblatt) und Feedbackteiler 52,3 kOhm / 10,0 kOhm."
+    measured_value: 0.00
+    unit: "V"
+    interpretation: >
+      Die Zwischenschiene +5V_SYS liegt auf 0,00 V und das Labornetzteil zeigt
+      0 mA Stromaufnahme. Damit ist ein isolierter Fehler an U2 (H4) widerlegt;
+      zudem deutet 0 mA stark auf eine Unterbrechung im Eingangspfad (z. B. offene
+      Sicherung F1) statt auf einen aktiven Kurzschluss hinter U1 hin.
+  - id: M2
+    procedure_ref: measurement_dc_voltage_rail_001
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Eingeschaltet am Labornetzteil (24,0 V DC, 300 mA Limit)"
+      power_source_state: "Labornetzteil aktiv (0 mA)"
+      supply_voltage_nominal: "24,0 V DC"
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Abrutschen zwischen +24 V und benachbarten Logikpins vermeiden"
+      special_notes: "Vergleich direkt vor und unmittelbar hinter Sicherung F1."
+    measurement_point: "F1 Eingangsseite (+24V_IN) und F1 Ausgangsseite (+24V_PROT)"
+    reference_point: "Platinen-GND"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "DC Voltage (V DC)"
+    probe_connection: "Nacheinander an beiden Pads der SMD-Sicherung F1 gegen GND gemessen."
+    expected:
+      range_or_value: "24,0 V DC an beiden Seiten von F1"
+      classification: manufacturer_spec
+      basis: "Angelegte Nenn-Eingangsspannung des Labornetzteils (24,0 V DC)."
+    measured_value: "Vor F1 = 24.02 V; hinter F1 (+24V_PROT) = 0.00 V"
+    unit: "V"
+    interpretation: >
+      Eingangssicherung F1 ist eindeutig unterbrochen (24,02 V davor, 0,00 V
+      dahinter). Nach der goldenen Sicherheitsregel darf F1 jetzt NICHT einfach
+      ersetzt werden, bevor +24V_PROT stromlos auf Kurzschluss geprüft wurde!
+  - id: M3
+    procedure_ref: measurement_diode_test_008
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Vollständig ausgeschaltet, Labornetzteil abgeklemmt, Kondensatoren entladen"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Spannungsfreiheit vorab mit V DC = 0,00 V bestätigt"
+      special_notes: "Prüft +24V_PROT gegen GND in beiden Polaritäten auf die Ursache für das Auslösen von F1."
+    measurement_point: "Schiene +24V_PROT (Ausgangsseite F1 / Kathode D1)"
+    reference_point: "Platinen-GND"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "Diode Test (V) & Resistance (Ohm)"
+    probe_connection: "In beiden Polaritäten zwischen +24V_PROT und GND gemessen."
+    expected:
+      range_or_value: "Rot an GND / schwarz an +24V_PROT: ca. 0,45–0,65 V (TVS-Durchlassrichtung); umgekehrt: OL / > 10 kOhm"
+      classification: typical_experience_value
+      basis: "Unidirektionale TVS-Diode D1 sperrt in regulärer Betriebspolarität."
+    measured_value: "0.002 V in beide Richtungen (0.3 Ohm symmetrisch)"
+    unit: "V / Ohm"
+    interpretation: >
+      Auf +24V_PROT liegt ein harter 0,3-Ohm-Kurzschluss gegen GND vor — genau
+      deshalb löste Sicherung F1 aus! Hauptverdächtige sind die TVS-Schutzdiode
+      D1 (H1) oder der Eingang des Buck-Wandlers U1 (H2). Ein bloßer Kurzschluss
+      hinter U1 (H3) erzeugt keinen 0,3-Ohm-Schluss direkt am 24-V-Eingang.
+  - id: M4
+    procedure_ref: measurement_diode_test_008
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei, TVS-Schutzdiode D1 ausgelötet"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "ESD-Schutz beim Auslöten; Pad-Integrität geprüft"
+      special_notes: "Isoliert D1 von Buck-IC U1 und Eingangs-MLCCs; prüft zusätzlich +5V_SYS und +3V3_MCU stromlos."
+    measurement_point: "Ausgelötete TVS-Diode D1 sowie Platine +24V_PROT (und +5V_SYS / +3V3_MCU)"
+    reference_point: "Jeweiliger Gegenpol bzw. Platinen-GND"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "Diode Test (V)"
+    probe_connection: "D1 isoliert in beiden Richtungen sowie +24V_PROT auf der Platine gegen GND."
+    expected:
+      range_or_value: "Intakte TVS-Diode: ca. 0,5–0,7 V vorwärts, OL rückwärts; Platine +24V_PROT ohne D1: kein Kurzschluss"
+      classification: datasheet_value
+      basis: "Datenblatt der unidirektionalen 28-V-TVS-Diode."
+    measured_value: "D1 isoliert = 0.001 V beide Richtungen; Platine +24V_PROT ohne D1 = OL (Sperrrichtung) / 0.54 V (rot an GND); +5V_SYS = 0.48 V; +3V3_MCU = 0.44 V"
+    unit: "V"
+    interpretation: >
+      TVS-Diode D1 ist isoliert hart kurzgeschlossen; nach dem Ausbau zeigt
+      +24V_PROT (inkl. Buck-Wandler U1) normale Werte. Auch +5V_SYS und +3V3_MCU
+      sind unauffällig. D1 hat sich bei dem Überspannungsereignis bestimmungsgemäß
+      geopfert, F1 ausgelöst und die nachgelagerte Elektronik gerettet (H1 bestätigt,
+      H2 widerlegt).
+diagnostic_steps:
+  - step: 1
+    goal: "Versorgungsbaum mittig an +5V_SYS prüfen und Gesamtstromaufnahme erfassen."
+    why_this_step_first_or_next: "Trennt sofort 3,3-V-Folgefehler von Eingang-/Buck-Fehlern; die 0-mA-Anzeige am Labornetzteil gibt zugleich ein starkes Indiz für eine Unterbrechung."
+    measurement_ref: M1
+    hypothesis_updates:
+      - hypothesis_id: H4
+        new_status: contradicted
+        evidence_ref: M1
+        reason: "Die vorgeschaltete +5V_SYS-Schiene liefert bereits 0,00 V."
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M1
+        reason: "0,00 V an +5V_SYS bei 0 mA Gesamtstrom sprechen stark für eine offene Eingangssicherung."
+    next_decision: "Spannung direkt vor und nach Eingangssicherung F1 messen (M2)."
+  - step: 2
+    goal: "Eingangssicherung F1 und Zuleitung verifizieren."
+    why_this_step_first_or_next: "Zeigt sofort, ob die 24-V-Eingangsspannung die Schutzstufe passiert."
+    measurement_ref: M2
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M2
+        reason: "24,02 V vor F1, 0,00 V dahinter belegen die ausgelöste Eingangssicherung."
+      - hypothesis_id: H3
+        new_status: contradicted
+        evidence_ref: M2
+        reason: "Ohne Spannung hinter F1 liegt das Problem am 24-V-Eingangspfad."
+    next_decision: "Gerät spannungsfrei schalten und +24V_PROT vor jedem Sicherungsersatz auf Kurzschluss prüfen (M3)."
+  - step: 3
+    goal: "Ursache für das Auslösen der Sicherung F1 auf der +24V_PROT-Schiene feststellen."
+    why_this_step_first_or_next: "Verhindert das sofortige erneute Durchbrennen einer Ersatzsicherung."
+    measurement_ref: M3
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M3
+        reason: "Harter 0,3-Ohm-Kurzschluss auf +24V_PROT gefunden."
+    next_decision: "TVS-Schutzdiode D1 als wahrscheinlichstes Schutzopfer auslöten und isoliert gegen U1 abgrenzen (M4)."
+  - step: 4
+    goal: "Kurzschluss eindeutig zwischen D1 und Buck-Wandler U1 isolieren."
+    why_this_step_first_or_next: "Entscheidet gezielt ohne Auslöten des komplexen Buck-ICs, ob D1 allein den Kurzschluss verursacht."
+    measurement_ref: M4
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M4
+        reason: "D1 isoliert auf 0,001 V kurzgeschlossen; gesamte Platine danach kurzschlussfrei."
+      - hypothesis_id: H2
+        new_status: contradicted
+        evidence_ref: M4
+        reason: "Nach Ausbau von D1 zeigt der U1-Eingangspfad normale Sperr- und Diodenwerte."
+    next_decision: "F1 und D1 mit Originalspezifikation ersetzen und Platine strombegrenzt hochfahren."
+root_cause:
+  status: confirmed
+  description: >
+    Kurzgeschlossene unidirektionale Eingangs-TVS-Diode D1 (28-V-Stand-off-Typ)
+    infolge eines Überspannungsereignisses auf der 24-V-Versorgung, wodurch die
+    2-A-Eingangssicherung F1 bestimmungsgemäß auslöste und die nachgelagerte
+    5-V-/3,3-V-Elektronik schützte.
+  supporting_evidence:
+    - OBS-1
+    - OBS-2
+    - M1
+    - M2
+    - M3
+    - M4
+  underlying_cause_check: >
+    Externes 24-V-Schaltschranknetzteil vor Wiederanschluss separat unter Last
+    und auf Einschalt-Überschwinger geprüft (Ursache war ein fehlerhaft
+    eingestellter Trimmer am externen Netzteil, der auf > 31 V stand -> vor
+    Wiederanschluss korrekt auf 24,0 V justiert!).
+repair:
+  status: performed_simulated
+  action: >
+    Defekte TVS-Diode D1 durch spezifikationsgleiche 28-V-TVS-Diode (gleiche
+    Impulsleistung und Bauform) sowie SMD-Sicherung F1 durch träge 2-A-Sicherung
+    ersetzt.
+  precautions_before_power_on:
+    - "Stromlose Diodenprüfung auf +24V_PROT, +5V_SYS und +3V3_MCU nach Bestückung wiederholt."
+    - "Erstbestromung am strombegrenzten Labornetzteil (24,0 V DC, 250 mA Limit)."
+verification:
+  status: passed_simulated
+  results:
+    - "Simulierte Messung (fictional_training_value): Gesamtstromaufnahme im Leerlauf = 42 mA bei 24,0 V DC."
+    - "Simulierte Schienenwerte: +24V_PROT = 24,01 V, +5V_SYS = 5,02 V DC, +3V3_MCU = 3,30 V DC."
+    - "Status-LEDs (+5V_OK dauerhaft, MCU_RUN blinkend) aktiv; Schnittstellen- und Selbsttest bestanden."
+sources:
+  - SRC-GH-CIRCUITLENS
+  - SRC-GH-BDFIX
+  - SRC-GH-DEADBOARD
+  - SRC-AN-TI-SBVA094
+  - SRC-STD-IEC61010-FLUKE

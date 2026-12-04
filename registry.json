@@ -1,0 +1,238 @@
+{
+  "repo": "GermanAutodidact/paul-system",
+  "visibility": "public",
+  "updatedAt": "2026-12-04T19:23:48.033Z",
+  "coreUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/PAUL-SYSTEM.md",
+  "skillCount": 23,
+  "skills": [
+    {
+      "id": "bugcheck-fix",
+      "name": "bugcheck-fix",
+      "description": "Abschließender Prüf- und Reparatur-Skill (Audit & Bugfix) für fertig programmierte Projekte, Apps, Skripte, KI-Skills und Repositories – sichert zuerst einen Snapshot, prüft Syntax, Compiler, Tests, Security und Programmierlogik systematisch durch und repariert alle Fehler direkt im Sofort-Fix-Loop inklusive Nachkontrolle, bis 0 Fehler übrig sind (P1–P4). Use when the user asks to review, audit, debug, fix or verify finished code, apps, scripts, skills or repos (\"bugcheck&fix\", \"Code auf Fehler prüfen\", \"Bugs finden und reparieren\", \"Logik prüfen\", \"Skill überprüfen\"). Don't use for inventing new product features or unrequested redesigns unrelated to bugfixing and quality assurance.",
+      "visibility": "public",
+      "path": "skills/bugcheck-fix/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/bugcheck-fix/SKILL.md",
+      "adapters": [
+        "cross-agent"
+      ]
+    },
+    {
+      "id": "chrome-extension-inspector",
+      "name": "chrome-extension-inspector",
+      "description": "Liest Dateibäume, Manifeste, Permissions, Code-Architektur, Syntax-Status und installierte Extensions aus lokalen Chrome-Extension-Projekten (D:\\antigravity\\) sowie aus Google Chrome Beta deterministisch per Skript aus. Use when the user asks to inspect a Chrome extension directory tree, check manifest.json or permissions, list extensions installed in Chrome Beta, audit syntax/references, diff two extension versions, pack a clean upload ZIP, or launch/test an unpacked extension in Chrome Beta. Don't use for general web-app codebase analysis (use code-analyse) or generic web browsing/scraping tasks.",
+      "visibility": "public",
+      "path": "skills/chrome-extension-inspector/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/chrome-extension-inspector/SKILL.md",
+      "adapters": [
+        "cross-agent"
+      ]
+    },
+    {
+      "id": "code-analyse",
+      "name": "code-analyse",
+      "description": "Erstellt aus lokalen Web-Apps, Apps oder Code-Repositories (sowie GitHub-URLs) mithilfe von Repomix ein komprimiertes, strukturiertes KI-Analyse- und Upgrade-Protokoll zur Übergabe an externe KIs (ChatGPT, Claude, Gemini, Grok). Use when analyzing a codebase, web app, or GitHub repo to generate a compressed architecture and upgrade protocol for multiple AIs. Don't use for single-file edits, pure git commits, or reviewing SKILL.md files themselves (use bugcheck-fix / \"bugcheck&fix\" for that).",
+      "visibility": "public",
+      "path": "skills/code-analyse/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/code-analyse/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "debugging-strategies",
+      "name": "debugging-strategies",
+      "description": "Master systematic debugging techniques, profiling tools, and root cause analysis to efficiently track down bugs across any codebase or technology stack. Use when investigating bugs, performance issues, or unexpected behavior.",
+      "visibility": "public",
+      "path": "skills/debugging-strategies/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/debugging-strategies/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "deep-research-skills",
+      "name": "deep-research-skills",
+      "description": "Structured two-phase research workflow. Phase 1 generates a YAML research outline for human review. Phase 2 deploys parallel sub-agents to search, verify sources, and write findings to local JSON files with mandatory citations.",
+      "visibility": "public",
+      "path": "skills/deep-research-skills/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/deep-research-skills/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "elektronik-reparatur-diagnose",
+      "name": "elektronik-reparatur-diagnose",
+      "description": "Vollständiges Regelwerk, strukturierte Geräte-/Fallstudien-Wissensbasis und Diagnose-Protokoll für Elektronik-Reparatur auf Bauteilebene (Component-Level Repair, MOSFETs, Kondensatoren/ESR, Schaltnetzteile, Feinwaagen/Wägezellen, Motorsteuerungen, IEC 61010, In-Circuit-Messungen, Einschaltsequenzen, Schaltplan-/SMD-Analyse). Use when diagnosing electronic hardware faults, measuring components in-circuit with multimeter/oscilloscope/ESR meter, querying device architectures/case studies, tracing power rails, or decoding SMD markings (\"Elektronik reparieren\", \"Platine messen\", \"Kurzschluss suchen\", \"Schaltnetzteil/LDO prüfen\", \"Feinwaage Diagnose\"). Don't use for pure software debugging, web development, or unsafe high-voltage DIY experiments without proper isolation.",
+      "visibility": "public",
+      "path": "skills/elektronik-reparatur-diagnose/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/elektronik-reparatur-diagnose/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "fast-env-bootstrap",
+      "name": "fast-env-bootstrap",
+      "description": "Bootstrap new or consolidated repositories with production-ready defaults (universal .gitignore, .editorconfig, Node.js/TypeScript or Python uv workspace setup, linting, and CI workflow configurations) and verify everything runs cleanly. Use when starting a new repo, standardizing project tooling, or setting up CI/CD (\"Projekt aufsetzen\", \"Standard-Setup\", \"CI einrichten\", \"Tech-Stack starten\"). Nutzen wenn ein neues Repo standardisiert oder CI eingerichtet werden soll. Don't use for existing, already configured projects with working CI.",
+      "visibility": "public",
+      "path": "skills/fast-env-bootstrap/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/fast-env-bootstrap/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "gdrive-skill-sync",
+      "name": "gdrive-skill-sync",
+      "description": "Duplikatfreier, bidirektionaler Google-Drive-Abgleich für Antigravity-Skills zwischen Cloud-VM (Handy-/Web-Browser) und Windows Desktop App – prüft automatisch nach Skill-Änderungen oder auf Zuruf (\"Google Drive Skills syncen / abgleichen\") per SHA-256, aktualisiert bestehende Drive-Dateien per File-ID in-place (keine Duplikate) und unterstützt Reverse-Pull/-Sync über gdrive-CLI oder Google Drive für Desktop. Use when creating/updating a skill that should stay synced, or when the user asks to sync, push, or pull Antigravity skills with Google Drive across Cloud VM and Windows PC. Don't use for general Google Drive file/folder management unrelated to skills, Google Docs/Sheets/Slides editing, or GitHub code syncing.",
+      "visibility": "public",
+      "path": "skills/gdrive-skill-sync/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/gdrive-skill-sync/SKILL.md",
+      "adapters": [
+        "cross-agent"
+      ]
+    },
+    {
+      "id": "gh-release-and-ci",
+      "name": "gh-release-and-ci",
+      "description": "Automatically verify GitHub Actions CI after pushing code, inspect failed job logs, fix CI/build/test errors, and create tagged GitHub releases with generated notes. Use after pushing commits, opening PRs, debugging red CI checks, or cutting a release (\"CI prüfen\", \"GitHub Actions\", \"Release erstellen\", \"Workflow reparieren\"). Don't use for local git branch management, repo scaffolding, or CI workflows unrelated to GitHub Actions.",
+      "visibility": "public",
+      "path": "skills/gh-release-and-ci/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/gh-release-and-ci/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "hf-cli",
+      "name": "hf-cli",
+      "description": "Hugging Face Hub CLI (`hf`) for downloading, uploading, and managing models, datasets, spaces, buckets, repos, papers, jobs, and more on the Hugging Face Hub. Use when: handling authentication; managing local cache; managing Hugging Face Buckets; running or scheduling jobs on Hugging Face infrastructure; managing Hugging Face repos; discussions and pull requests; browsing models, datasets and spaces; reading, searching, or browsing academic papers; managing collections; querying datasets; configuring spaces; setting up webhooks; or deploying and managing HF Inference Endpoints. Make sure to use this skill whenever the user mentions 'hf', 'huggingface', 'Hugging Face', 'huggingface-cli', or 'hugging face cli', or wants to do anything related to the Hugging Face ecosystem and to AI and ML in general. Also use for cloud storage needs like training checkpoints, data pipelines, or agent traces. Use even if the user doesn't explicitly ask for a CLI command. Replaces the deprecated `huggingface-cli`.",
+      "visibility": "public",
+      "path": "skills/hf-cli/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/hf-cli/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "hf-space-runner",
+      "name": "hf-space-runner",
+      "description": "Sucht, inspiziert und führt beliebige Hugging Face Spaces (Gradio) aus — für Bildgenerierung, Bildbearbeitung, Audio, Video, 3D oder Text.",
+      "visibility": "public",
+      "path": "skills/hf-space-runner/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/hf-space-runner/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "huggingface-spaces",
+      "name": "huggingface-spaces",
+      "description": "Build, deploy, and maintain applications on Hugging Face Spaces — Gradio / Docker / Static SDKs, ZeroGPU and dedicated hardware, model loading, debugging, buckets, inference providers, community grants. Use whenever the user asks to create or host an app on Hugging Face, port code onto ZeroGPU, fix a Space that won't build or run, or otherwise work with `hf spaces …`, `@spaces.GPU`, Space README frontmatter, or the `spaces` Python package.",
+      "visibility": "public",
+      "path": "skills/huggingface-spaces/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/huggingface-spaces/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "multi-agent-orchestrator",
+      "name": "multi-agent-orchestrator",
+      "description": "Parallelize complex multi-repository, multi-module, or multi-step engineering tasks using Antigravity subagents (research and self) instead of working sequentially. Use whenever analyzing 2+ repositories, refactoring multiple independent packages, or running parallel research + scaffolding tracks (\"parallel bearbeiten\", \"mehrere Repos gleichzeitig\", \"großes Projekt aufteilen\").",
+      "visibility": "public",
+      "path": "skills/multi-agent-orchestrator/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/multi-agent-orchestrator/SKILL.md",
+      "adapters": [
+        "cross-agent"
+      ]
+    },
+    {
+      "id": "organische-synthese-und-laborpraxis",
+      "name": "organische-synthese-und-laborpraxis",
+      "description": "Vollständiges KI-Regelwerk für Organische Synthese, Reaktionsmechanismen, Retrosynthese, Stöchiometrie, Reagenzien-Selektivität, Prozesssicherheit und Labor-Aufarbeitung (Workup, Trennung, Spektroskopie). Use whenever working on organic synthesis planning, retrosynthesis, reaction mechanisms (electron pushing, valence/atom balance), reagent selectivity, protecting groups, lab workup/quench/extraction/purification, process safety, or NMR/IR/MS elucidation. Don't use for pure inorganic/materials synthesis, molecular biology protocols, or general software engineering unrelated to chemistry.",
+      "visibility": "public",
+      "path": "skills/organische-synthese-und-laborpraxis/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/organische-synthese-und-laborpraxis/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "paul-system",
+      "name": "paul-system",
+      "description": "Aktiviert Pauls universelle Arbeits-, ADHS-Schutz-, Denk-, Rechen- und Stil-Regeln (PAUL-SYSTEM) inklusive dem passenden Adapter für Antigravity, Qoder/QBot, OpenCode oder Web-Chatbots. Use when starting a session without loaded system rules, when switching between code and everyday topics, or when Paul triggers Ruhe-Modus / Sortier das.",
+      "visibility": "public",
+      "path": "skills/paul-system/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/paul-system/SKILL.md",
+      "adapters": [
+        "antigravity",
+        "codex",
+        "opencode",
+        "qoder-qbot",
+        "web-chat"
+      ]
+    },
+    {
+      "id": "repo-consolidator",
+      "name": "repo-consolidator",
+      "description": "Consolidate multiple Git repositories or GitHub repos into a single monorepo or unified repository, preserving commit history if desired, unifying configs and CI, and creating/pushing the new GitHub repository. Use whenever the user wants to merge, combine, or consolidate multiple repositories (\"Repos zusammenführen\", \"Monorepo erstellen\", \"neues Repo aus mehreren bauen\"). Don't use for single repository branch merges or routine git commits.",
+      "visibility": "public",
+      "path": "skills/repo-consolidator/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/repo-consolidator/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "session-handoff",
+      "name": "session-handoff",
+      "description": "Serialize session state into structured handoff documents. Preserves conversation history, git status, open tasks, and crucially — negative knowledge (rejected approaches). Enables chained sessions with staleness indicators.",
+      "visibility": "public",
+      "path": "skills/session-handoff/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/session-handoff/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "skill-verbesserungsanalyse",
+      "name": "skill-verbesserungsanalyse",
+      "description": "Strukturierte Verbesserungsanalyse (Audit) für KI-Skills, Wissensdatenbanken und Doku-Repos – automatische Bestandsaufnahme (Token-Budget, Abschnittsgrößen, Links/Anker, tote Verweise, Format-Lint), fachliche Prüfung, priorisierter Bericht (P1–P4) und verifizierte Umsetzung nach Freigabe. Use when the user asks to review, audit, improve or \"verbessern/überprüfen/optimieren\" a skill, SKILL.md, prompt, knowledge base or docs repo (\"Ist das noch verbesserbar?\", \"Skill überprüfen\", \"Verbesserungsanalyse\", \"improvement review\"). Don't use for general application code reviews unrelated to skills/prompts/docs.",
+      "visibility": "public",
+      "path": "skills/skill-verbesserungsanalyse/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/skill-verbesserungsanalyse/SKILL.md",
+      "adapters": [
+        "cross-agent"
+      ]
+    },
+    {
+      "id": "system-kompass",
+      "name": "system-kompass",
+      "description": "Erzeugt per leichtgewichtigem Live-Scanner-Skript einen kompakten Echtzeit-Überblick über alle eigenen Antigravity-Skills (inkl. gebündelter Skripte), aktive und deaktivierte Plugins, MCP-Server, Hooks, Sidecars, globale Rules und lokale Workspace-Projekte sowie die wichtigsten Skill-Workflow-Ketten – ohne das Kontextfenster mit Volltexten zuzumüllen. Use when the user asks to check the system compass, inspect active skills/plugins/MCPs/hooks, find an existing script or capability across skills, or see how their Antigravity setup fits together (\"System-Kompass\", \"Check deinen System-Kompass\", \"Was hast du alles\", \"Welche Skills und Plugins sind aktiv\", \"guck mal deine Skills an\", \"capability check\"). Don't use for editing plugin source code, general software development, or replacing a matching domain skill once identified.",
+      "visibility": "public",
+      "path": "skills/system-kompass/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/system-kompass/SKILL.md",
+      "adapters": [
+        "cross-agent"
+      ]
+    },
+    {
+      "id": "telegram-bot",
+      "name": "telegram-bot",
+      "description": "Telegram bot development - chatbots, notifications, AI assistants, and group automation",
+      "visibility": "public",
+      "path": "skills/telegram-bot/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/telegram-bot/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "understand-anything",
+      "name": "understand-anything",
+      "description": "Graph-based code understanding for legacy and monolith systems. Transforms codebases into interactive knowledge graphs with structural nodes, dependency edges, and visual dashboards. Extracts relevant subgraphs via semantic filtering to minimize token costs.",
+      "visibility": "public",
+      "path": "skills/understand-anything/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/understand-anything/SKILL.md",
+      "adapters": []
+    },
+    {
+      "id": "web-media-reader",
+      "name": "web-media-reader",
+      "description": "Liest Webseiten, relevante Seitenbilder, verlinkte PDFs/Office-Dokumente sowie vollständige 100-%-YouTube-Transkripte (inkl. Zeitstempel, Kapitel & Offline-Whisper-Fallback) aus — kombiniert schnelles Trafilatura-HTTP, MarkItDown, youtube-transcript-api/yt-dlp/faster-whisper und deinen echten Google Chrome Beta (über chrome-devtools MCP, ganz ohne Extra-Browser). Use when the user asks to read a webpage, extract full YouTube transcripts, download page images for visual inspection, convert linked PDFs to Markdown, or export web content (\"Seite auslesen\", \"Link lesen\", \"Webseite als Markdown\", \"Bilder von Seite laden\", \"YouTube Transkript komplett\", \"Video zusammenfassen\", \"extract webpage\", \"full YouTube transcript\"). Don't use for bypassing CAPTCHAs, paywalls, or login gates, or for interactive UI form-filling (use the browser subagent for interactive browser workflows).",
+      "visibility": "public",
+      "path": "skills/web-media-reader/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/web-media-reader/SKILL.md",
+      "adapters": [
+        "cross-agent"
+      ]
+    },
+    {
+      "id": "youtube-transcript",
+      "name": "youtube-transcript",
+      "description": "Reliably extract YouTube transcripts and webpage text with Qoder's in-app Browser over Node REPL. Use when WebFetch fails on YouTube, when a video transcript is needed, or when a JavaScript-rendered page must be read. Includes cookie-consent handling, DOM/AX fallbacks, and verification.",
+      "visibility": "public",
+      "path": "skills/youtube-transcript/SKILL.md",
+      "rawUrl": "https://raw.githubusercontent.com/GermanAutodidact/paul-system/main/skills/youtube-transcript/SKILL.md",
+      "adapters": [
+        "cross-agent"
+      ]
+    }
+  ]
+}

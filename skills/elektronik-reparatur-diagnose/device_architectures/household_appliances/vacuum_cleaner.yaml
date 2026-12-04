@@ -1,0 +1,115 @@
+architecture_id: arch_vacuum_cleaner
+title: "Staubsauger (Netzgespeister Universalmotor mit Phasenanschnitt-Drehzahlregelung)"
+device_category: household_appliances
+status: verified
+summary: >
+  Funktionale Architektur eines netzbetriebenen Haushaltsstaubsaugers mit
+  Kabelaufroller/Schleifkontakten, Netzschalter, thermischer Schutzsicherung,
+  Triac-Phasenanschnittsteuerung (Leistungsregelung), Funkentstörung und
+  Universal-Reihenschlussmotor mit Kohlebürsten.
+safety_zones:
+  - zone: "Gesamter Netz- und Leistungskreis (Kabelaufroller, Schalter, Triac-Platine, Motor)"
+    hazard_level: mains_high_voltage
+    precautions:
+      - "Gesamte Elektronik liegt direkt auf gefährlichem Netzpotenzial (keine galvanische Trennung!)."
+      - "Vor dem Öffnen und vor jeder Widerstands-/Durchgangsmessung Netzstecker ziehen und Entstörkondensatoren (X-Kondensator) entladen."
+      - "Live-Messungen nur unter vollständigen Netzspannungs-Sicherheitsregeln (CAT II/III DMM, Einhandregel, fachliche Qualifikation); Großteil der Fehlersuche ist spannungsfrei per Widerstands- und Komponentenprüfung sicherer durchführbar."
+  - zone: "Gebläseturbine und Motorwelle"
+    hazard_level: stored_energy_or_mechanical
+    precautions:
+      - "Motor und Lüfterrad vor Funktionstest mechanisch sichern; lose Teile und Staub können angesaugt oder weggeschleudert werden."
+      - "Schutzisolierung (Schutzklasse II) bzw. Schutzleiterverbindung nach Zusammenbau gemäß geltenden Prüfregeln sicherstellen."
+functional_blocks:
+  - block_id: cord_reel_and_mains_switch
+    name: "Netzkabel, Kabelaufroller (Schleifkontakte) und Hauptschalter"
+    role: >
+      Führt die Netzspannung über das bewegliche Anschlusskabel, die
+      drehbaren Schleifringe der Kabeltrommel und den mechanischen Hauptschalter
+      zur Leistungselektronik.
+    typical_components:
+      - "Netzanschlussleitung mit Stecker und Knickschutztülle"
+      - "Kabelaufroller mit federbelasteten Schleifkontakten/Schleifringen"
+      - "Mechanischer Haupt-Druckschalter (ein- oder zweipolig)"
+    interfaces:
+      - "Netzsteckdose L / N"
+      - "Geschaltete Netzleitung zur Steuerplatine und zum Motor"
+    typical_faults:
+      - "Aderbruch im Netzkabel direkt an der Stecker- oder Gehäuse-Knickschutztülle (häufigster mechanischer Fehler)"
+      - "Abgenutzte, oxidierte oder verbogene Schleifkontakte im Kabelaufroller"
+      - "Verbrannte oder mechanisch verklebte Kontakte im Hauptschalter"
+    first_measurements:
+      - measurement_continuity_007
+      - measurement_resistance_isolated_006
+      - measurement_ac_voltage_input_002
+  - block_id: emi_filter_and_thermal_protection
+    name: "Funkentstörung und thermischer Motorschutz"
+    role: >
+      Unterdrückt Bürstenfeuer- und Triac-Schaltstörungen (X-/Y-Kondensatoren,
+      Drosseln) und trennt den Stromkreis bei Überhitzung des Motors (verstopfter
+      Filter/Beutel) über einen Thermoschalter oder eine einmalige Thermosicherung.
+    typical_components:
+      - "Entstörkondensator (X2-Kombinationsfilter)"
+      - "Entstördrosseln in den Motorzuleitungen"
+      - "Bimetall-Thermoschalter (selbstrückstellend) oder thermische Schmelzsicherung (Thermal Fuse)"
+    interfaces:
+      - "In Serie im Netz-/Motorstrompfad"
+    typical_faults:
+      - "Ausgelöste einmalige Thermosicherung nach Überhitzung (dauerhaft offen -> 0 Ohm fehlt / OL)"
+      - "Defekter/geplatzter X2-Entstörkondensator"
+      - "Hochohmiger Bimetallkontakt"
+    first_measurements:
+      - measurement_continuity_007
+      - measurement_resistance_isolated_006
+  - block_id: triac_phase_angle_control
+    name: "Elektronische Leistungsregelung (Triac-Phasenanschnittsteuerung)"
+    role: >
+      Regelt die effektive Motorspannung und damit die Saugleistung stufenlos
+      durch Phasenanschnitt mittels Triac, Diac/RC-Phasenverschiebung oder
+      kleinem netzgespeisten Phasenanschnitt-Controller und Leistungs-Potentiometer.
+    typical_components:
+      - "Leistungs-Triac (oft auf kleinem Kühlblech im Luftstrom)"
+      - "Diac und RC-Netzwerk oder Phasenanschnitt-Steuer-IC (mit Kondensatornetzteil)"
+      - "Schiebe- oder Drehpotentiometer zur Leistungseinstellung"
+      - "Snubber-RC-Glied über dem Triac"
+    interfaces:
+      - "In Serie zwischen geschaltetem Netzeingang und Universalmotor"
+    typical_faults:
+      - "Unterbrochener Triac oder fehlende Gate-Zündung (Motor startet gar nicht)"
+      - "Kurzgeschlossener Triac (Motor läuft sofort auf Maximalleistung, nicht regelbar)"
+      - "Unterbrochener Schleifer am Potentiometer oder defekter Folienkondensator im Kondensatornetzteil"
+      - "Kalte Lötstellen an den Hochstrom-Steckfahnen oder Triac-Beinen"
+    first_measurements:
+      - measurement_resistance_isolated_006
+      - measurement_diode_test_008
+      - measurement_capacitance_009
+      - measurement_ac_voltage_input_002
+  - block_id: universal_motor_assembly
+    name: "Universal-Reihenschlussmotor (Stator, Anker, Kommutator, Kohlebürsten)"
+    role: >
+      Erzeugt über in Reihe geschaltete Stator-Feldwicklungen, Kohlebürsten,
+      Kommutator und Rotor-Ankerwicklungen die hohe Drehzahl der Saugturbine.
+    typical_components:
+      - "Zwei Stator-Feldwicklungen"
+      - "Zwei federbelastete Kohlebürsten in Bürstenhaltern"
+      - "Kupfer-Kommutator (Kollektor) und Rotor-Ankerwicklungen"
+      - "Kugellager und Saugturbine"
+    interfaces:
+      - "Zwei Netz-/Regelanschlüsse (in Serie mit Triac und Thermoschutz)"
+    typical_faults:
+      - "Verschlissene oder im Halter verklemmte Kohlebürsten (keine elektrische Verbindung zum Kommutator)"
+      - "Stark verschmutzter oder eingebrannter Kommutator (starkes Bürstenfeuer, Aussetzer)"
+      - "Unterbrochene Stator- oder Ankerwicklung bzw. Windungsschluss (Überstrom, Rauchgeruch)"
+      - "Festgefressenes Motorlager"
+    first_measurements:
+      - measurement_resistance_isolated_006
+      - measurement_continuity_007
+signal_and_power_flow:
+  - "Netzstecker -> Netzkabel -> Schleifkontakte Kabelaufroller -> Hauptschalter."
+  - "Hauptschalter -> EMI-Filter -> Triac-Phasenanschnittsteuerung (gesteuert durch Potentiometer/Zündschaltung)."
+  - "Triac-Ausgang -> Thermoschalter/Thermosicherung -> Statorwicklung 1 -> Kohlebürste 1 -> Kommutator/Anker -> Kohlebürste 2 -> Statorwicklung 2 -> Neutralleiter zurück."
+related_cases:
+  - vacuum_motor_no_start_001
+source_references:
+  - SRC-STD-IEC61010-FLUKE
+  - SRC-GH-BDFIX
+  - SRC-GH-EEVBLOG-WIKI

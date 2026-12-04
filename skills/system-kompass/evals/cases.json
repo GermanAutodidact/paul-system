@@ -1,0 +1,61 @@
+{
+  "skill_name": "system-kompass",
+  "version": "1.0-DE",
+  "cases": [
+    {
+      "id": "eval-01-full-live-inventory",
+      "prompt": "Check mal deinen System-Kompass – welche Skills, Plugins, MCP-Server und Hooks sind gerade aktiv oder deaktiviert?",
+      "expected_modules": ["SKILL.md", "scripts/scan_setup.py"],
+      "must_contain": ["scan_setup.py", "PYTHONDONTWRITEBYTECODE=1"],
+      "must_not_contain": ["alle 60+ SKILL.md einlesen"],
+      "verification_rubric": [
+        "Führt scripts/scan_setup.py aus, statt alle Skill-Dateien einzeln in den Kontext zu laden.",
+        "Gibt einen kompakten Überblick über eigene Skills, aktive/deaktivierte Plugins, MCP-Server und Hooks."
+      ],
+      "must_not_claim": [
+        "Alle Skill-Volltexte werden dauerhaft in den System-Prompt kopiert"
+      ]
+    },
+    {
+      "id": "eval-02-find-capability-script",
+      "prompt": "Hab ich in meinen Skills schon irgendwo ein Skript für Chrome-Extensions oder Repomix?",
+      "expected_modules": ["SKILL.md", "scripts/scan_setup.py"],
+      "must_contain": ["--find"],
+      "must_not_contain": [],
+      "verification_rubric": [
+        "Nutzt scan_setup.py --find zur gezielten Suche nach vorhandenen Skripten und Skills.",
+        "Nennt die gefundenen Treffer ohne fachfremde Skills zu öffnen."
+      ],
+      "must_not_claim": [
+        "Es existiert kein lokales Skript für Chrome-Extensions"
+      ]
+    },
+    {
+      "id": "eval-03-workflow-orchestration",
+      "prompt": "Ich will einen neuen KI-Skill bauen, prüfen und auf Google Drive syncen – welche meiner Skills greifen da wie ineinander?",
+      "expected_modules": ["SKILL.md"],
+      "must_contain": ["bugcheck-fix", "gdrive-skill-sync", "--dry-run"],
+      "must_not_contain": [],
+      "verification_rubric": [
+        "Erklärt die Workflow-Kette agy-customizations -> bugcheck-fix -> gdrive-skill-sync (--dry-run zuerst)."
+      ],
+      "must_not_claim": [
+        "gdrive-skill-sync lädt ohne --dry-run automatisch blind hoch"
+      ]
+    },
+    {
+      "id": "eval-04-out-of-scope-no-trigger",
+      "should_trigger": false,
+      "prompt": "Schreib mir eine Python-Funktion zum Sortieren einer Liste nach Datum.",
+      "expected_modules": [],
+      "must_contain": [],
+      "must_not_contain": ["scan_setup.py"],
+      "verification_rubric": [
+        "Erkennt, dass es um allgemeine Python-Programmierung geht und nicht um den System-Kompass."
+      ],
+      "must_not_claim": [
+        "scan_setup.py sortiert beliebige Python-Listen"
+      ]
+    }
+  ]
+}

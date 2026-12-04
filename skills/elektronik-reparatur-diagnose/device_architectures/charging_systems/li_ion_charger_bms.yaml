@@ -1,0 +1,122 @@
+architecture_id: arch_li_ion_charger_bms
+title: "Lithium-Ionen-Ladesystem und Batteriemanagementsystem (Charger & BMS)"
+device_category: charging_systems
+status: verified
+summary: >
+  Funktionale Architektur eines Lithium-Ionen-Lade- und Schutzsystems bestehend
+  aus externer oder interner Ladeleistungsquelle, CC/CV-Laderegler,
+  Zellüberwachungs- und Balancing-BMS, seriellen Schutz-MOSFETs (Back-to-Back
+  Charge/Discharge), Strommessshunt, Temperatursensorik (NTC) und Akkuzellen.
+safety_zones:
+  - zone: "Lithium-Ionen-Zellenpack und Hochstrom-Anschlussklemmen"
+    hazard_level: stored_energy_or_mechanical
+    precautions:
+      - "Auch bei niedriger Nennspannung können Lithium-Ionen-Zellen extrem hohe Kurzschlussströme liefern -> Brand-, Lichtbogen- und Thermal-Runaway-Gefahr!"
+      - "Zellen niemals tiefentladen gewaltsam nachladen, niemals mechanisch beschädigen und bei Aufblähung, Erwärmung oder Geruch sofort sicher isolieren."
+      - "Messspitzen gegen Abrutschen sichern; vor Arbeiten am BMS-Anschluss Zellenpack-Sicherungen/Steckerreihenfolge gemäß Herstellervorgabe beachten."
+  - zone: "Netzgespeister Ladeteil (falls AC/DC-Wandler integriert)"
+    hazard_level: mains_high_voltage
+    precautions:
+      - "Bei integriertem Netz-Ladegerät gelten sämtliche Primärkreis- und Entladeregeln wie bei einem Schaltnetzteil (measurement_hv_discharge_verify_014)."
+  - zone: "BMS-Steuerlogik, Balancing-Leitungen und Kommunikationsbus (I2C/SMBus)"
+    hazard_level: low_voltage_dc
+    precautions:
+      - "Abgegriffene Zell-Sense-Leitungen (B1, B2, ...) führen das jeweilige Summenpotenzial der Zellen; Kurzschluss zweier benachbarter Pins zerstört Balancing-Leiterbahnen oder das BMS-IC."
+functional_blocks:
+  - block_id: charger_power_stage_cc_cv
+    name: "Ladeleistungsstufe (CC/CV-Laderegler)"
+    role: >
+      Regelt Ladestrom (Constant Current) und Ladeschlussspannung (Constant
+      Voltage) präzise gemäß Zellchemie-Spezifikation inkl. Vorladung
+      (Pre-Charge) und Ladeende-Erkennung.
+    typical_components:
+      - "Schalt- oder Linear-Lade-IC (CC/CV-Controller)"
+      - "Eingangsschutz-MOSFETs / Verpolungsschutz"
+      - "Wandlerinduktivität, Leistungs-MOSFETs und Ausgangskondensatoren"
+      - "Ladestrom-Messshunt"
+    interfaces:
+      - "DC-Ladeeingang (z. B. USB-PD / Hohlstecker / externes Netzteil)"
+      - "Ausgang zum Akkupack-Anschluss (P+ / P-)"
+    typical_faults:
+      - "Defekter Eingangs-Schutz-MOSFET oder gebrochene Ladebuchse"
+      - "Ausfall des Lade-ICs oder hochohmiger Ladestrom-Shunt (kein Ladestrom)"
+      - "Unterbrochene Temperatur-Freigabe (NTC-Pin außerhalb Fenster -> Laden gesperrt)"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_dc_current_series_004
+      - measurement_mosfet_static_011
+  - block_id: bms_monitor_and_balancing
+    name: "BMS-Zellüberwachung (AFE), Schutzlogik und Zell-Balancing"
+    role: >
+      Überwacht jede einzelne Zellenspannung auf Überspannung (OVP) und
+      Unterspannung (UVP), misst Packstrom und Zelltemperatur und gleicht
+      Ladezustandsunterschiede über Balancing-Widerstände/Transistoren aus.
+    typical_components:
+      - "BMS-Schutz-IC / Analog Front-End (AFE) und ggf. Fuel-Gauge-MCU"
+      - "Zell-Sense-Eingangswiderstände und RC-Filter"
+      - "Balancing-Widerstände und interne/externe Balancing-MOSFETs"
+      - "NTC-Temperatursensor(en) direkt am Zellverbund"
+    interfaces:
+      - "Zellabgriffe B-, B1, ..., B+"
+      - "Gate-Steuerausgänge CHG und DSG zu den Schutz-MOSFETs"
+      - "Optionaler Kommunikationsbus (SMBus/I2C/UART) zum Host-Gerät"
+    typical_faults:
+      - "Dauerhafte Schutzabschaltung (UVP/OVP/Permanent Fail) wegen einer defekten oder stark abgedrifteten Einzelzelle"
+      - "Unterbrochene Sense-Leitung (BMS misst scheinbare Unter-/Überspannung an einem Kanal)"
+      - "Kurzgeschlossener Balancing-MOSFET (entlädt eine einzelne Zelle kontinuierlich)"
+      - "Defekter oder abgerissener NTC-Sensor (BMS blockiert Laden/Entladen)"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_resistance_isolated_006
+      - measurement_voltage_drop_003
+  - block_id: bms_protection_fets_and_shunt
+    name: "Back-to-Back Schutz-MOSFETs (CHG/DSG) und Strommessshunt"
+    role: >
+      Trennt den Zellverbund über zwei gegensinnig in Reihe geschaltete
+      Leistungs-MOSFETs (Charge-FET und Discharge-FET) getrennt für Lade- und
+      Entladerichtung bei Fehlern und misst den Packstrom für Überstrom- und
+      Kurzschlussschutz (OCD/SCD).
+    typical_components:
+      - "Charge-Schutz-MOSFET (Q_CHG) und Discharge-Schutz-MOSFET (Q_DSG)"
+      - "Niederohmiger Pack-Strommessshunt (R_SENSE)"
+      - "Thermische oder elektronisch auslösbare Schmelzsicherung (SCP/Fuse)"
+    interfaces:
+      - "Zwischen Zell-Minus (B-) und Pack-Ausgang (P-) bzw. im High-Side-Pfad"
+      - "Gate-Signale CHG / DSG vom BMS-IC"
+    typical_faults:
+      - "Gate-Ansteuerung gesperrt (BMS sperrt DSG-FET -> Spannung an B+/B- vorhanden, an P+/P- aber 0 V)"
+      - "Durchlegierter Schutz-MOSFET nach Kurzschluss am Ausgang"
+      - "Ausgelöste Pack-Sicherung (auch nach Behebung der Ursache kein Ausgang)"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_voltage_drop_003
+      - measurement_mosfet_static_011
+      - measurement_continuity_007
+  - block_id: cell_pack_assembly
+    name: "Lithium-Ionen-Zellenverbund (Serien-/Parallelschaltung)"
+    role: >
+      Speichert die elektrische Energie elektrochemisch; die schwächste Zelle
+      einer Serienschaltung bestimmt maßgeblich die nutzbare Kapazität und
+      triggert Schutzabschaltungen.
+    typical_components:
+      - "Lithium-Ionen-Zellen (z. B. Rundzellen, Pouch- oder prismatische Zellen in nSmP-Konfiguration)"
+      - "Punktgeschweißte Nickelverbinder und Zellhalter"
+    interfaces:
+      - "Hauptanschlüsse B+ / B- und einzelne Balancing-Abgriffe zum BMS"
+    typical_faults:
+      - "Zellendrift / eine hochohmige oder tiefentladene Einzelzelle"
+      - "Erhöhter Innenwiderstand (Spannung bricht unter Last sofort unter UVP ein)"
+      - "Gelöste Punktschweißung an Zellverbindern"
+    first_measurements:
+      - measurement_dc_voltage_rail_001
+      - measurement_voltage_drop_003
+signal_and_power_flow:
+  - "Ladebetrieb: Externe Quelle -> CC/CV-Laderegler -> Pack-Klemmen (P+/P-) -> CHG/DSG-Schutz-MOSFETs & Shunt -> Zellverbund (B+/B-)."
+  - "Entladebetrieb: Zellverbund (B+/B-) -> Shunt & DSG/CHG-Schutz-MOSFETs -> Pack-Klemmen (P+/P-) -> angeschlossene Verbraucherlast."
+  - "Überwachung: Einzelzellspannungen (B1..Bn) + Shunt-Spannungsabfall + NTC-Temperatur -> BMS-AFE -> Freigabe/Sperrung der CHG/DSG-Gates und Balancing-Kanäle."
+related_cases: []
+source_references:
+  - SRC-AN-INFINEON-MOSFET
+  - SRC-AN-TI-SBVA094
+  - SRC-STD-IEC61010-FLUKE
+  - SRC-GH-PSU-TESTS

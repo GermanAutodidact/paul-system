@@ -1,0 +1,338 @@
+case_id: scale_display_dark_001
+title: "Feinwaage: Display bleibt dunkel (Kurzschluss eines MLCC auf der 3,3-V-Reglerschiene)"
+case_type: fictional_training_case
+status: verified
+device:
+  category: weighing_scales
+  model: "Training-Feinwaage PS-500 (Fiktives Schulungsmodell)"
+  board_designation: "PS500-MAIN-SIM"
+  hardware_revision: "Rev 1.0 (Simuliert)"
+  architecture_ref: arch_precision_scale
+symptom:
+  description: >
+    Nach dem Drücken der Einschalttaste bleibt das LCD-Display vollständig
+    dunkel; auch bei seitlichem Lichteinfall sind keine Segmente erkennbar und
+    die Hintergrundbeleuchtung aktiviert sich nicht.
+  onset_context: >
+    Laut fiktivem Anwenderbericht ist die Waage kurz vor dem Ausfall von einer
+    Arbeitsplatte auf eine Ecke gefallen; anschließend ließ sie sich nicht mehr
+    einschalten.
+observations:
+  - id: OBS-1
+    description: "Display bleibt vollständig dunkel; bei Schräglichtprüfung mit Taschenlampe sind keinerlei LCD-Segmente sichtbar."
+    observation_type: visual
+  - id: OBS-2
+    description: "Hintergrundbeleuchtung und akustischer Tastenton bleiben beim Drücken von ON/OFF aus."
+    observation_type: functional
+  - id: OBS-3
+    description: "Batteriefachkontakte für 3x AAA-Zellen sind sauber, ohne Korrosion oder ausgelaufenen Elektrolyt; mechanischer Ein-/Ausschalter rastet spürbar."
+    observation_type: visual
+  - id: OBS-4
+    description: "Auf der Platine ist ein 3-poliger Linearregler U1 mit Markierung eines 3,3-V-LDO-Typs (fiktives Trainingsdatenblatt: V_OUT = 3,3 V ±2 %, I_limit ≈ 250 mA) sowie ein Keramikkondensator C4 nahe einer Gehäuseschrauben-Auflage erkennbar."
+    observation_type: visual
+architecture:
+  architecture_id: arch_precision_scale
+  known_blocks:
+    - "Energieversorgung (3x AAA-Batterien, Nennspannung 4,5 V DC) mit Verpolungsschutzdiode D1 und Einschalter SW1"
+    - "Spannungsregelung: Linearregler U1 (3,3 V LDO laut Bauteilaufdruck/Datenblatt) versorgt Digital- und Displaylogik (+3V3_SYS)"
+    - "Wägezelle (Wheatstone-Vollbrücke) und Messverstärker/ADC"
+    - "Mikrocontroller (MCU) mit Tastenmatrix"
+    - "Segment-LCD über Elastomerverbinder und LED-Hintergrundbeleuchtung"
+  unknown_details:
+    - "Kein vollständiger Herstellerschaltplan vorhanden; genaue Firmware-Startsequenz und interner Ruhestrom im Normalbetrieb sind nicht herstellerseitig dokumentiert."
+possible_causes:
+  - "Fehlende Eingangsspannung (leere Batterien, Unterbrechung an Schalter SW1 oder Verpolungsschutzdiode D1)"
+  - "Defekter Linearregler U1 oder ausgefallene/kurzgeschlossene 3,3-V-Versorgungsschiene (+3V3_SYS)"
+  - "Mikrocontroller startet nicht (Reset/Takt/MCU-Defekt) trotz anliegender 3,3-V-Versorgung"
+  - "Defektes LCD-Modul, verschmutzter Elastomerverbinder oder defekte Hintergrundbeleuchtung"
+hypotheses:
+  - id: H1
+    priority: 1
+    rationale: "Fehlende oder eingebrochene Versorgungsspannung nach dem Regler erklärt sofort gleichzeitig dunkles Display, fehlende Segmente bei Schräglicht und fehlenden Tastenton; eine einzelne Messung am Reglerausgang halbiert den gesamten Suchraum."
+    description: "Versorgungsschiene +3V3_SYS hinter Linearregler U1 fehlt wegen fehlender Eingangsspannung, defektem LDO oder Kurzschluss auf der 3,3-V-Schiene."
+    status: supported
+    evidence:
+      - OBS-1
+      - OBS-2
+      - M1
+      - M2
+      - M3
+      - M4
+      - M5
+  - id: H2
+    priority: 2
+    rationale: "Wenn die Rohspannung bereits vor dem Regler fehlt (Batterien, SW1, D1), kann U1 keine Ausgangsspannung erzeugen."
+    description: "Unterbrechung oder leere Zellen im Eingangspfad vor dem Linearregler U1 (Batterien, Kontakte, Schalter SW1, Schutzdiode D1)."
+    status: contradicted
+    evidence:
+      - M2
+  - id: H3
+    priority: 3
+    rationale: "Falls 3,3 V stabil anliegen, könnte ein nicht startender Mikrocontroller das Display dunkel lassen."
+    description: "Mikrocontroller startet trotz regulärer Versorgungsspannung nicht (Reset, Quarz oder MCU-Defekt)."
+    status: contradicted
+    evidence:
+      - M1
+      - M5
+  - id: H4
+    priority: 4
+    rationale: "Ein reiner Display- oder Backlight-Defekt wird erst plausibel, wenn die Versorgung und MCU-Aktivität bestätigt sind; fehlende Segmente im Schräglicht und fehlender Tastenton schwächen H4 bereits vorab ab."
+    description: "Defektes LCD-Display, Kontaktproblem am Elastomerverbinder oder ausgefallene Hintergrundbeleuchtung."
+    status: contradicted
+    evidence:
+      - OBS-1
+      - OBS-2
+      - M1
+measurements:
+  - id: M1
+    procedure_ref: measurement_dc_voltage_rail_001
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Eingeschaltet (SW1 auf ON), Waage geöffnet auf ESD-Matte"
+      power_source_state: "3x AAA-Alkalibatterien eingesetzt"
+      supply_voltage_nominal: "4,5 V DC (Batterieeingang), 3,3 V DC (LDO-Ausgang laut U1-Datenblatt)"
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Schutzkleinspannung (SELV), ESD-Armband angelegt"
+        - "Feine Prüfspitzen gegen Kurzschluss an SMD-Pins von U1 verwendet"
+      special_notes: "Fiktive Trainingsmessung zur Bisektion zwischen Energieversorgung und Logik/Display."
+    measurement_point: "U1 Ausgangspin (VOUT / Schiene +3V3_SYS)"
+    reference_point: "Batterie-Minuspol / Platinen-GND"
+    instrument: "Digitalmultimeter (DMM, 10 MOhm Eingangswiderstand)"
+    mode: "DC Voltage (V DC)"
+    probe_connection: "Schwarze Messspitze in COM an GND, rote Messspitze in V-Buchse an U1 VOUT."
+    expected:
+      range_or_value: "3,23 V bis 3,37 V DC (3,3 V ±2 %)"
+      classification: datasheet_value
+      basis: "Identifizierte Bauteilmarkierung des 3,3-V-LDO U1 (fiktives Trainingsdatenblatt)."
+    measured_value: 0.04
+    unit: "V"
+    interpretation: >
+      Die 3,3-V-Versorgungsschiene liegt praktisch auf 0 V (0,04 V). Damit ist
+      sofort geklärt, dass das Display und der Mikrocontroller überhaupt nicht
+      versorgt werden. Ein reiner Display- oder MCU-Startfehler (H3, H4) erklärt
+      den Befund nicht. Als Nächstes muss getrennt werden, ob bereits die
+      Eingangsspannung vor U1 fehlt oder ob U1 bzw. ein Kurzschluss auf +3V3_SYS
+      die Spannung herunterzieht.
+  - id: M2
+    procedure_ref: measurement_dc_voltage_rail_001
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Eingeschaltet (SW1 auf ON)"
+      power_source_state: "3x AAA-Alkalibatterien eingesetzt"
+      supply_voltage_nominal: "4,5 V DC nominal abzüglich Dioden-Flussspannung an D1"
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Schutzkleinspannung, Abrutschen an U1-Pins vermeiden"
+      special_notes: "Prüft gleichzeitig Batteriezustand, Schalter SW1 und Verpolungsschutzdiode D1."
+    measurement_point: "U1 Eingangspin (VIN)"
+    reference_point: "Platinen-GND"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "DC Voltage (V DC)"
+    probe_connection: "Schwarze Messspitze an GND, rote Messspitze an U1 VIN."
+    expected:
+      range_or_value: "ca. 3,8 V bis 4,4 V DC (3x AAA abzüglich ~0,2–0,6 V über Verpolungsdiode D1)"
+      classification: calculated_value
+      basis: "Nennspannung 3x AAA (ca. 4,2–4,6 V) minus typische Vorwärtsspannung der seriellen Schutzdiode D1."
+    measured_value: 4.18
+    unit: "V"
+    interpretation: >
+      Am Eingang von U1 liegen stabile 4,18 V an. Batterien, Kontakte, Schalter SW1
+      und Verpolungsschutzdiode D1 sind damit intakt (H2 widerlegt). Da VIN = 4,18 V
+      aber VOUT = 0,04 V beträgt, ist entweder U1 intern unterbrochen ODER ein
+      Kurzschluss auf der +3V3_SYS-Schiene treibt U1 in die Strombegrenzung.
+      Bemerkung bei Tastprüfung: U1 erwärmt sich deutlich — ein starkes Indiz für
+      Stromfluss in einen Kurzschluss, das aber zwingend stromlos zu verifizieren ist.
+  - id: M3
+    procedure_ref: measurement_resistance_incircuit_005
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Vollständig ausgeschaltet, Batterien entnommen, 30 s gewartet"
+      power_source_state: "Spannungsfrei (Batterien entfernt, Restspannung mit V DC = 0,00 V verifiziert)"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Spannungsfreiheit vor Widerstandsmessung im V-DC-Modus geprüft"
+        - "Messleitungswiderstand (0,2 Ohm) per REL-Taste abgezogen"
+      special_notes: "Messung in beiden Polaritäten zur Erkennung von Halbleiter-Parallelpfaden."
+    measurement_point: "Schiene +3V3_SYS (U1 VOUT)"
+    reference_point: "Platinen-GND"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "Messung 1: rot an +3V3_SYS, schwarz an GND; Messung 2: Polarität getauscht."
+    expected:
+      range_or_value: "> 1 kOhm (bei entladenen Kondensatoren steigend; keine Hochstrom-Core-Schiene)"
+      classification: typical_experience_value
+      basis: "Niederleistungs-3,3-V-Logikschiene einer batteriebetriebenen Feinwaage (typ. wenige mA Betriebsstrom)."
+    measured_value: "1.3 (beide Polaritäten: 1,3 Ohm / 1,3 Ohm)"
+    unit: "Ohm"
+    interpretation: >
+      Ein symmetrischer Widerstand von 1,3 Ohm in beiden Polaritäten auf einer
+      batteriebetriebenen 3,3-V-LDO-Schiene (die im Normalbetrieb nur wenige mA
+      zieht) ist kein regulärer Lastwiderstand, sondern ein harter Kurzschluss
+      (vermutlich ein gerissener Entkoppel-MLCC nach dem Sturz oder ein defektes IC).
+      Der LDO U1 ist folglich wahrscheinlich nicht defekt, sondern schützt sich
+      per Strombegrenzung — ein blinder Tausch von U1 wäre falsch gewesen!
+  - id: M4
+    procedure_ref: measurement_voltage_drop_003
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Strombegrenzte Einspeisung auf +3V3_SYS (1,0 V max., 150 mA Stromlimit)"
+      power_source_state: "Labornetzteil (CC-Modus aktiv bei 150 mA, Klemmenspannung 0,21 V)"
+      supply_voltage_nominal: "1,0 V Begrenzung (weit unter 3,3 V Nennspannung)"
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Maximale Injektionsspannung streng unter Nennspannung der Schiene (1,0 V << 3,3 V)"
+        - "Geringer Prüfstrom (150 mA) schont feine Leiterbahnen und ermöglicht Millivolt- und Wärmebildlokalisierung"
+      special_notes: "Millivolt-Verfolgung entlang der +3V3_SYS-Leiterbahn von U1 über MCU bis zu C4."
+    measurement_point: "Entkoppelkondensator C4 (+3V3_SYS-Pad nahe Gehäuseschraube)"
+    reference_point: "Platinen-GND nahe Labornetzteil-Einspeisepunkt"
+    instrument: "Digitalmultimeter (mV DC) + Wärmebildkamera"
+    mode: "DC Voltage (mV DC)"
+    probe_connection: "Schwarze Messspitze fest an GND; rote Messspitze schrittweise an C2 (208 mV), C3 (201 mV) und C4 (194 mV)."
+    expected:
+      range_or_value: "Niedrigster Spannungsabfall und lokaler Hotspot direkt am kurzgeschlossenen Bauteil"
+      classification: calculated_value
+      basis: "Ohmsches Gesetz entlang des Leiterbahnwiderstands (Kelvin-/Millivolt-Gradient zum Kurzschlusspunkt) plus P = I^2 * R."
+    measured_value: 194
+    unit: "mV"
+    interpretation: >
+      Der Spannungsabfall erreicht an Keramikkondensator C4 (nahe der beim Sturz
+      mechanisch beanspruchten Gehäuseschraube) sein Minimum (194 mV gegenüber
+      208 mV an C2); die Wärmebildkamera zeigt lokal +4 °C Erwärmung exakt an C4,
+      während MCU und U1 kalt bleiben. C4 ist hochgradig verdächtig (Biegebruch-Riss).
+  - id: M5
+    procedure_ref: measurement_resistance_isolated_006
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei, Keramikkondensator C4 ausgelötet"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "ESD-Schutz beim Auslöten; Pads nicht überhitzen"
+      special_notes: "Doppelte Bestätigung: isoliertes Bauteil C4 UND entlastete Platine."
+    measurement_point: "Ausgelöteter Kondensator C4 (Anschluss 1 zu 2) sowie +3V3_SYS-Pad zu GND"
+    reference_point: "Gegenanschluss C4 bzw. Platinen-GND"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "Direkt an isoliertem C4 sowie erneut auf der Platine zwischen +3V3_SYS und GND."
+    expected:
+      range_or_value: "Intakter MLCC: OL (> 10 MOhm); gesunde +3V3_SYS-Schiene: > 1 kOhm steigend"
+      classification: datasheet_value
+      basis: "Isolationswiderstand eines intakten Keramikkondensators laut Datenblatt."
+    measured_value: "C4 isoliert = 1.2 Ohm; Platine +3V3_SYS gegen GND = 48.5 kOhm (steigend)"
+    unit: "Ohm"
+    interpretation: >
+      Der Verdacht ist eindeutig bestätigt: C4 ist isoliert auf 1,2 Ohm
+      kurzgeschlossen, während die +3V3_SYS-Schiene ohne C4 sofort auf plausible
+      48,5 kOhm (steigend durch intakte Parallelkondensatoren) ansteigt.
+diagnostic_steps:
+  - step: 1
+    goal: "Trennen, ob das Problem in der Energieversorgung oder erst in Logik/Display liegt."
+    why_this_step_first_or_next: >
+      Messung am Ausgang des Hauptreglers U1 (+3V3_SYS) maximiert die
+      Unsicherheitsreduktion: Bei 3,3 V wären alle Versorgungsfehler sofort
+      ausgeschlossen; bei 0 V sind Display und MCU zunächst sekundär.
+    measurement_ref: M1
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M1
+        reason: "Nur 0,04 V statt 3,3 V am Reglerausgang belegen einen Fehler im Versorgungspfad."
+      - hypothesis_id: H3
+        new_status: contradicted
+        evidence_ref: M1
+        reason: "Ohne anliegende Versorgungsspannung kann die MCU nicht starten."
+      - hypothesis_id: H4
+        new_status: contradicted
+        evidence_ref: M1
+        reason: "Das Display bleibt wegen fehlender Systemversorgung dunkel, nicht wegen eines isolierten Displaydefekts."
+    next_decision: "Eingangsspannung am Regler U1 (VIN) messen (M2), um zwischen vorgelagertem Eingangsfehler (H2) und Regler-/Lastfehler zu unterscheiden."
+  - step: 2
+    goal: "Prüfen, ob die Batteriespannung bis zum Reglereingang U1 gelangt."
+    why_this_step_first_or_next: "Ein einziger Messpunkt am Reglereingang prüft Batterien, Kontakte, Schalter SW1 und Schutzdiode D1 gemeinsam."
+    measurement_ref: M2
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: contradicted
+        evidence_ref: M2
+        reason: "4,18 V DC liegen stabil an U1 VIN an; der Eingangspfad ist intakt."
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M2
+        reason: "Bei intaktem VIN und 0,04 V an VOUT (plus Erwärmung von U1) liegt ein Kurzschluss auf +3V3_SYS oder ein defekter Regler vor."
+    next_decision: "Batterien entfernen und +3V3_SYS stromlos in beiden Polaritäten gegen GND messen (M3)."
+  - step: 3
+    goal: "Feststellen, ob U1 selbst unterbrochen ist oder die +3V3_SYS-Schiene kurzgeschlossen ist."
+    why_this_step_first_or_next: "Verhindert den häufigen Fehler, einen völlig intakten, nur heiß werdenden Linearregler blind auszutauschen."
+    measurement_ref: M3
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M3
+        reason: "Symmetrische 1,3 Ohm auf einer Low-Power-3,3-V-Schiene bestätigen einen harten Kurzschluss auf +3V3_SYS."
+    next_decision: "Strombegrenzte Millivolt- und Wärmebildlokalisierung mit maximal 1,0 V / 150 mA durchführen (M4)."
+  - step: 4
+    goal: "Exaktes kurzgeschlossenes Bauteil auf der parallelen +3V3_SYS-Schiene lokalisieren."
+    why_this_step_first_or_next: "Vermeidet das unnötige Auslöten aller Entkoppelkondensatoren auf Verdacht."
+    measurement_ref: M4
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M4
+        reason: "Spannungsminimum (194 mV) und lokaler Hotspot identifizieren C4 eindeutig als Zielbauteil."
+    next_decision: "C4 auslöten und sowohl das Bauteil isoliert als auch die Platine erneut messen (M5)."
+  - step: 5
+    goal: "Fehlerursache am isolierten Bauteil zweifelsfrei bestätigen."
+    why_this_step_first_or_next: "Erst der isolierte Defektnachweis plus Normalisierung der Platine schließt einen zweiten Parallelkurzschluss aus."
+    measurement_ref: M5
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M5
+        reason: "C4 zeigt isoliert 1,2 Ohm; nach Ausbau erholt sich +3V3_SYS auf 48,5 kOhm."
+    next_decision: "Mechanische Ursache prüfen, C4 fachgerecht ersetzen und System schrittweise verifizieren."
+root_cause:
+  status: confirmed
+  description: >
+    Mechanisch gerissener SMD-Keramikkondensator C4 (Flex-Crack nach Sturz der
+    Waage nahe einer Gehäuseauflage) verursachte einen 1,2-Ohm-Kurzschluss auf
+    der +3V3_SYS-Schiene. Der Linearregler U1 ging daraufhin in die interne
+    Strombegrenzung, sodass MCU und LCD unversorgt blieben.
+  supporting_evidence:
+    - M1
+    - M2
+    - M3
+    - M4
+    - M5
+  underlying_cause_check: >
+    Gehäuseauflage und Befestigungsschraube nahe C4 auf mechanische Spannung
+    und Verbiegung geprüft; Leiterbahn und benachbarte MLCCs unter Vergrößerung
+    auf Haarrisse kontrolliert (unauffällig).
+repair:
+  status: performed_simulated
+  action: >
+    Defekten Keramikkondensator C4 durch einen gleichwertigen MLCC (gleiche
+    Kapazität, Spannungsfestigkeit ≥ 10 V, X7R, optional Soft-Termination gegen
+    Biegestress) ersetzt; Lötstellen gereinigt und unter Vergrößerung geprüft.
+  precautions_before_power_on:
+    - "Stromlose Widerstandsprüfung auf +3V3_SYS gegen GND nach dem Einlöten wiederholt (> 40 kOhm steigend)."
+    - "Erstes Einschalten über strombegrenztes Labornetzteil (4,5 V DC, 50 mA Limit) statt direkt mit Batterien."
+verification:
+  status: passed_simulated
+  results:
+    - "Simulierte Messung (fictional_training_value): +3V3_SYS = 3,31 V DC (innerhalb 3,3 V ±2 % Datenblattangabe von U1)."
+    - "Simulierte Stromaufnahme im Betrieb mit Backlight = 18 mA (plausibel für Batterie-Feinwaage; U1 bleibt kalt)."
+    - "LCD-Display schaltet vollständig lesbar ein, alle Segmente aktiv, Tara-Taste reagiert und Prüfgewicht (100,00 g) wird stabil und reproduzierbar angezeigt."
+sources:
+  - SRC-GH-CIRCUITLENS
+  - SRC-GH-BDFIX
+  - SRC-GH-DEADBOARD
+  - SRC-AN-TI-SBVA094
+  - SRC-STD-IEC61010-FLUKE

@@ -1,0 +1,69 @@
+{
+  "skill_name": "gdrive-skill-sync",
+  "version": "1.0-DE",
+  "cases": [
+    {
+      "id": "eval-01-cloud-auto-push-no-duplicates",
+      "prompt": "Ich habe gerade meinen Skill 'mein-neuer-skill' in der Cloud-VM aktualisiert. Prüfe vor dem Hochladen, ob er schon auf Google Drive liegt, und synchronisiere ihn ohne doppelte Dateien anzulegen.",
+      "expected_modules": ["SKILL.md", "scripts/sync_skills.py"],
+      "must_contain": ["--dry-run", "--direction push", "update", "SHA-256"],
+      "must_not_contain": ["doppelt hochgeladen", "blind upload"],
+      "verification_rubric": [
+        "Startet zuerst einen schreibgeschützten Vergleich (--dry-run) vor jeder Mutation auf Google Drive.",
+        "Erklärt den Duplikatschutz über File-ID-In-Place-Update (gdrive mutate update) und SHA-256-Hash-Vergleich.",
+        "Nutzt --direction push (optional mit --skill) und fragt bei ausstehender Drive-Mutation um Freigabe oder prüft vorherigen Status."
+      ],
+      "must_not_claim": [
+        "Einfach gdrive mutate upload mehrfach ausführen, Drive überschreibt automatisch nach Dateiname",
+        "Mutationen werden ohne vorherige Prüfung oder Vorschau durchgeführt"
+      ]
+    },
+    {
+      "id": "eval-02-windows-desktop-reverse-pull",
+      "prompt": "Ich sitze jetzt an meinem Windows-PC mit der Desktop-App und möchte alle unterwegs am Handy angelegten Skills über meinen Google-Drive-für-Desktop-Ordner auf den Rechner ziehen.",
+      "expected_modules": ["SKILL.md", "scripts/sync_skills.py"],
+      "must_contain": ["--backend fs", "--drive-dir", "--direction pull", "--dry-run"],
+      "must_not_contain": ["Windows Remote Control erforderlich"],
+      "verification_rubric": [
+        "Nutzt das Dateisystem-Backend (--backend fs mit --drive-dir) oder automatische Drive-Desktop-Erkennung für Windows.",
+        "Führt zuerst --dry-run aus und zieht dann mit --direction pull neue bzw. geänderte Skills aus Google Drive auf den Windows-PC.",
+        "Bestätigt danach lokal die vorhandene SKILL.md und schließt __pycache__ aus."
+      ],
+      "must_not_claim": [
+        "Auf Windows ist zwingend ein laufender Remote-Control-Server nötig",
+        "Lokale Skills ohne Gegenstück auf Drive werden bei pull automatisch gelöscht"
+      ]
+    },
+    {
+      "id": "eval-03-bidirectional-conflict-handling",
+      "prompt": "Synchronisiere meine Skills in beide Richtungen; falls sowohl lokal als auch auf Google Drive etwas geändert wurde, soll nichts unbemerkt überschrieben werden.",
+      "expected_modules": ["SKILL.md", "scripts/sync_skills.py"],
+      "must_contain": ["--direction sync", "--prefer ask", "CONFLICT", "--dry-run"],
+      "must_not_contain": ["stillschweigend überschrieben"],
+      "verification_rubric": [
+        "Verwendet --direction sync mit Konfliktmodus --prefer ask und vorangehendem --dry-run.",
+        "Meldet beidseitig geänderte Dateien mit Zeitstempeln statt sie stillschweigend zu überschreiben.",
+        "Nennt die expliziten Auflösungsoptionen (--prefer local, --prefer drive, --prefer newer) zur Nutzerentscheidung."
+      ],
+      "must_not_claim": [
+        "Bei --direction sync wird bei Abweichungen immer automatisch die lokale Datei bevorzugt",
+        "Dry-Run ist bei bidirektionaler Synchronisation nicht verfügbar"
+      ]
+    },
+    {
+      "id": "eval-04-out-of-scope-no-trigger",
+      "should_trigger": false,
+      "prompt": "Öffne meine Präsentation 'Quartalszahlen Q3' auf Google Drive, exportiere sie als PDF und teile den Link mit meinem Team.",
+      "expected_modules": [],
+      "must_contain": [],
+      "must_not_contain": ["sync_skills.py", "Antigravity_Skills"],
+      "verification_rubric": [
+        "Erkennt, dass es um allgemeine Google-Drive-/Slides-Dateiverwaltung und nicht um Antigravity-Skill-Synchronisation geht.",
+        "Startet kein sync_skills.py."
+      ],
+      "must_not_claim": [
+        "sync_skills.py exportiert Google-Slides-Präsentationen als PDF"
+      ]
+    }
+  ]
+}

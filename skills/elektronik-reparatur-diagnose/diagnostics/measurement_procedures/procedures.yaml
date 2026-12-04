@@ -1,0 +1,716 @@
+# Kanonischer Katalog strukturierter Messverfahren
+# Validiert gegen schemas/measurement.schema.json
+procedures:
+  - id: measurement_dc_voltage_rail_001
+    title: "Gleichspannungsmessung an einer Versorgungsschiene"
+    category: measurement_technology
+    measurement_type: dc_voltage
+    purpose:
+      description: >
+        Ermittlung der tatsächlichen Gleichspannung an einer definierten
+        Versorgungsschiene oder einem Schaltungsknoten gegen den zugehörigen
+        Masse- bzw. Bezugspunkt im eingeschalteten Betriebszustand.
+      diagnostic_value: >
+        Grenzt sofort ein, ob eine Baugruppe überhaupt korrekt versorgt wird,
+        bevor Folgeschaltungen, Displays oder Controller verdächtigt werden.
+    requirements:
+      operating_state: "device_dependent (z. B. eingeschaltet / Standby / unter definierter Last; Zustand stets dokumentieren)"
+      power_state: energized
+      safety_requirements:
+        - "Geeignetes Digitalmultimeter mit passender Messkategorie (IEC 61010 CAT II/III/IV je nach Messumgebung)"
+        - "Intakte, isolierte Messleitungen mit Fingerschutz; kurze Prüfspitzen gegen Abrutschen"
+        - "Qualifizierte Person bei Messungen oberhalb Schutzkleinspannung (SELV)"
+        - "Bezugspotenzial (Primär-GND vs. Sekundär-GND) vor dem Anlegen eindeutig identifizieren"
+    measurement_setup:
+      instrument: "Digitalmultimeter (DMM, typischer Eingangswiderstand ca. 10 MOhm laut Handbuch)"
+      mode: "DC Voltage (V DC)"
+      measurement_point: "Definierter Messpunkt der zu prüfenden Versorgungsschiene (z. B. Reglerausgang, Prüfpunkt, Sicherungsausgang)"
+      reference_point: "Zugehöriger Masse- bzw. Bezugspunkt derselben Potenzialdomäne (z. B. Sekundär-GND)"
+      probe_connection: "Schwarze Messleitung in COM an Referenzpunkt, rote Messleitung in V/Ohm-Buchse an Messpunkt; niemals in A/mA-Buchse belassen."
+      in_circuit_notes: "Parallelmessung; bei sehr hochohmigen Knoten (> 100 kOhm) kann der DMM-Innenwiderstand die Spannung leicht belasten."
+    expected_values:
+      value: null
+      unit: "V"
+      classification: unknown
+      source: null
+      notes: "Sollspannung darf niemals geraten werden; ausschließlich aus Schaltplan, Typenschild, Regler-Datenblatt oder dokumentierter Referenz ableiten."
+    interpretation:
+      - condition: "value_matches_reference"
+        meaning: "Versorgungsschiene entspricht im gemessenen Zustand der Referenz; schließt jedoch hohe Restwelligkeit (AC-Ripple) oder Einbruch unter Last nicht allein aus."
+      - condition: "value_is_zero"
+        meaning: "Versorgungspfad vor dem Messpunkt unterbrochen, Quelle inaktiv/Schutzabschaltung aktiv oder massiver Kurzschluss auf der Schiene."
+      - condition: "value_is_outside_reference"
+        meaning: "Überlast, Spannungsabfall im Versorgungspfad, fehlerhafte Regelung (Feedback/Referenz) oder falsche Eingangsspannung untersuchen."
+        caution: "Bei stark schwankendem Wert kann ein Hiccup-/Schutzmodus eines Schaltnetzteils vorliegen (ggf. Oszilloskop nötig)."
+    next_steps:
+      - "Eingangsspannung vor dem Regler bzw. vor Sicherungen prüfen"
+      - "Bei 0 V: Gerät spannungsfrei schalten, entladen und Versorgungsschiene auf Durchgang/Widerstand gegen Masse prüfen"
+      - "Bei instabiler oder zu niedriger Spannung: Laststrom, Regler-Feedback und AC-Ripple überprüfen"
+    related_components:
+      - "comp_regulators_opamps_ics"
+      - "comp_inductors_transformers_fuses"
+    source_references:
+      - "SRC-STD-IEC61010-FLUKE"
+      - "SRC-AN-TI-SBVA094"
+      - "SRC-GH-BDFIX"
+    confidence: verified
+
+  - id: measurement_ac_voltage_input_002
+    title: "Wechselspannungsmessung an Netzeingang oder Transformatorwicklung"
+    category: measurement_technology
+    measurement_type: ac_voltage
+    purpose:
+      description: >
+        Prüfung, ob am Wechselspannungseingang, nach Netzschalter/Sicherung oder
+        an einer Transformator-Sekundärwicklung die erwartete Wechselspannung anliegt.
+      diagnostic_value: >
+        Trennt Netz-/Zuleitungs-, Schalter- und Transformatorfehler klar von
+        nachgelagerter Gleichrichtungs- und Regelungselektronik.
+    requirements:
+      operating_state: "Eingeschaltet bzw. am Netz angeschlossen (nur bei freigegebener Sicherheitsumgebung)"
+      power_state: energized
+      safety_requirements:
+        - "Für Netzspannung ausschließlich True-RMS-DMM mit mindestens CAT II/III und entsprechender Nennspannung verwenden"
+        - "Einhand-Messregel, isolierte Messspitzen mit minimal freiliegender Spitze, keine losen Krokodilklemmen unter Netzspannung"
+        - "Keine Anfänger-Messung im netzverbundenen Primärkreis; Sicherheitsgrenzen nach docs/safety_policy.md zwingend beachten"
+    measurement_setup:
+      instrument: "True-RMS Digitalmultimeter"
+      mode: "AC Voltage (V AC)"
+      measurement_point: "Leiter L bzw. Wicklungsende 1"
+      reference_point: "Neutralleiter N bzw. Wicklungsende 2 (bei geerdeten Systemen Potenzialbezug beachten)"
+      probe_connection: "Rote Leitung in V-Buchse, schwarze in COM; vor Kontaktierung Bereich und Buchsenbelegung doppelt prüfen."
+      in_circuit_notes: "Nicht-sinusförmige Signale (z. B. Schaltknoten oder Phasenanschnitt) erfordern True-RMS mit ausreichender Bandbreite oder ein Oszilloskop."
+    expected_values:
+      value: null
+      unit: "V_rms"
+      classification: unknown
+      source: null
+      notes: "Nennspannung gemäß länderspezifischem Netz, Typenschild oder Transformator-Datenblatt ansetzen."
+    interpretation:
+      - condition: "value_matches_reference"
+        meaning: "Wechselspannung liegt am geprüften Abschnitt an; Fehler liegt stromabwärts."
+      - condition: "value_is_zero"
+        meaning: "Unterbrechung in Netzkabel, Stecker, Schalter, Thermosicherung, Netzsicherung oder Primärwicklung."
+      - condition: "value_significantly_below_reference"
+        meaning: "Hoher Übergangswiderstand (defekter Schalter/Kontakt, NTC-Problem) oder starke Überlastung des Transformators."
+    next_steps:
+      - "Im spannungsfreien Zustand Netzkabel, Schalter und Sicherungen per Durchgangs-/Widerstandsmessung prüfen"
+      - "Bei anliegender AC-Spannung vor dem Gleichrichter als Nächstes DC-Zwischenkreis (mit HV-Sicherheitsregeln) prüfen"
+    related_components:
+      - "comp_inductors_transformers_fuses"
+      - "comp_diodes_zener_schottky_rectifiers"
+    source_references:
+      - "SRC-STD-IEC61010-FLUKE"
+      - "SRC-GH-SMPS-GUIDE"
+    confidence: verified
+
+  - id: measurement_voltage_drop_003
+    title: "Spannungsabfallmessung über Sicherungen, Schalter, Kontakte und Leiterbahnen"
+    category: measurement_technology
+    measurement_type: voltage_drop
+    purpose:
+      description: >
+        Messung der direkten Potenzialdifferenz über ein stromdurchflossenes
+        Verbindungselement (Sicherung, Relaiskontakt, Steckverbinder, Schalter,
+        Shunt, Leiterbahn oder Massepfad) unter realem Betriebsstrom.
+      diagnostic_value: >
+        Deckt hochohmige Übergangswiderstände (verbrannte Relaiskontakte,
+        korrodierte Stecker, Haarrisse) auf, die bei einer stromlosen
+        Durchgangsprüfung oft noch unauffällig niedrig wirken.
+    requirements:
+      operating_state: "Unter realer Betriebs- bzw. Einschaltlast"
+      power_state: energized
+      safety_requirements:
+        - "Geeignetes DMM im DC- oder AC-Spannungsbereich (je nach Stromart)"
+        - "Berührungs- und Kurzschlussschutz an stromführenden Kontakten beachten"
+    measurement_setup:
+      instrument: "Digitalmultimeter (V DC oder V AC, ggf. mV-Bereich)"
+      mode: "DC Voltage (oder AC Voltage bei Wechselstrompfaden)"
+      measurement_point: "Eingangsseite des zu prüfenden Elements (z. B. Kontakt A)"
+      reference_point: "Ausgangsseite desselben Elements (z. B. Kontakt B)"
+      probe_connection: "Parallel über genau das zu prüfende Bauteil oder Leitungsstück messen."
+      in_circuit_notes: "Nach dem Ohmschen Gesetz (U = I * R) entsteht ein messbarer Spannungsabfall nur, wenn tatsächlich Strom fließt."
+    expected_values:
+      value: null
+      unit: "mV"
+      classification: calculated_value
+      source: "Ohmsches Gesetz U_drop = I_load * R_contact (R_contact aus Datenblatt/Spezifikation)"
+      notes: "Über intakte niederohmige Kontakte/Sicherungen fällt unter Last typischerweise nur ein sehr kleiner Bruchteil der Versorgungsspannung ab; exakte Grenze hängt von Laststrom und Bauteilwiderstand ab."
+    interpretation:
+      - condition: "drop_near_zero_with_load_current_confirmed"
+        meaning: "Verbindungselement ist niederohmig leitfähig."
+      - condition: "drop_equals_full_supply_voltage"
+        meaning: "Element ist offen / unterbrochen (z. B. ausgelöste Sicherung, offener Relaiskontakt, Kabelbruch)."
+      - condition: "elevated_partial_voltage_drop"
+        meaning: "Erhöhter Übergangswiderstand (korrodierte Steckverbindung, verbrannter Relaiskontakt, kalte Lötstelle); Gefahr lokaler Überhitzung."
+        caution: "Bei 0 mV ohne Laststrom ist keine Aussage über die Stromtragfähigkeit möglich."
+    next_steps:
+      - "Bei erhöhtem Spannungsabfall: Gerät spannungsfrei schalten und Kontakt/Lötstelle visuell und mechanisch prüfen"
+      - "Bei vollem Spannungsabfall über einer Sicherung: vor Sicherungstausch zwingend stromabwärts auf Kurzschluss prüfen"
+    related_components:
+      - "comp_inductors_transformers_fuses"
+      - "comp_relays_and_optocouplers"
+    source_references:
+      - "SRC-AN-TI-SBVA094"
+      - "SRC-STD-IEC61010-FLUKE"
+    confidence: verified
+
+  - id: measurement_dc_current_series_004
+    title: "Gleichstrommessung in Serie oder über Shunt / Labornetzteil-Strombegrenzung"
+    category: measurement_technology
+    measurement_type: dc_current
+    purpose:
+      description: >
+        Erfassung der realen Stromaufnahme einer Baugruppe oder eines Zweiges
+        zur Erkennung von Leerlauf, Überstrom, Leckstrom oder Schutzabschaltung.
+      diagnostic_value: >
+        Zeigt sofort, ob ein System überhaupt anläuft, im Schlafmodus hängt oder
+        durch einen Defekt übermäßigen Strom zieht.
+    requirements:
+      operating_state: "Eingeschaltet (vorzugsweise über strombegrenztes Labornetzteil im Kleinspannungsbereich)"
+      power_state: energized_current_limited
+      safety_requirements:
+        - "Niemals im Strommessbereich parallel an eine Spannungsquelle anlegen (direkter Kurzschluss, Lichtbogen-/Sicherungsgefahr!)"
+        - "Vor dem Umschalten auf Spannungsmessung Messleitung sofort aus der A/mA-Buchse zurück in die V-Buchse stecken"
+        - "Prüfen, ob die DMM-Stromsicherungen (HRC) intakt und für den erwarteten Strom ausreichend bemessen sind"
+    measurement_setup:
+      instrument: "Labornetzteil mit Stromanzeige/-begrenzung (bevorzugt) oder DMM in Serie / Shunt-Spannungsmessung"
+      mode: "DC Current (A / mA) oder V DC über bekanntem Messshunt"
+      measurement_point: "Unterbrochener Versorgungspfad (Eingangsseite)"
+      reference_point: "Unterbrochener Versorgungspfad (Lastseite)"
+      probe_connection: "In Serie in den Stromkreis einschleifen; bei Labornetzteil-Stromanzeige entfällt das Auftrennen der Leitung."
+      in_circuit_notes: "Bürdenspannung (Burden Voltage) des DMM im mA/uA-Bereich kann Niederspannungsschaltungen beim Anlauf stören; Shunt- oder Labornetzteilmessung oft fehlerärmer."
+    expected_values:
+      value: null
+      unit: "mA"
+      classification: unknown
+      source: null
+      notes: "Stromaufnahme aus Geräte-Typenschild, Datenblatt der verbauten ICs oder Referenzmessung bestimmen."
+    interpretation:
+      - condition: "current_zero_despite_supply"
+        meaning: "Unterbrechung im Eingangspfad, defekte Sicherung, nicht geschlossener Einschalter oder kein Anlauf des Reglers."
+      - condition: "current_at_limit_immediately"
+        meaning: "Kurzschluss oder schwerer Halbleiter-/Kondensatordefekt auf der versorgten Schiene."
+      - condition: "current_matches_expected_band"
+        meaning: "Grundversorgung aktiv; weitere Diagnose auf Logik-, Reset-, Takt- oder Ausgangssignale richten."
+    next_steps:
+      - "Bei Überstrom: Spannung sofort begrenzen/abschalten und Rail-Triage durchführen"
+      - "Bei 0 mA: Versorgungspfad per Spannungs- oder Durchgangsmessung zurückverfolgen"
+    related_components:
+      - "comp_resistors_and_potentiometers"
+      - "comp_regulators_opamps_ics"
+    source_references:
+      - "SRC-STD-IEC61010-FLUKE"
+      - "SRC-GH-DEADBOARD"
+      - "SRC-GH-EEVBLOG-WIKI"
+    confidence: verified
+
+  - id: measurement_resistance_incircuit_005
+    title: "Widerstandsmessung in bestückter Schaltung (In-Circuit)"
+    category: measurement_technology
+    measurement_type: resistance
+    purpose:
+      description: >
+        Orientierende Ermittlung des Gleichstromwiderstands zwischen zwei
+        Schaltungsknoten (z. B. Versorgungsschiene gegen Masse oder über ein
+        eingelötetes Bauteil) im vollständig spannungsfreien Zustand.
+      diagnostic_value: >
+        Schnelle Eingrenzung grober Kurzschlüsse, offener Sicherungen oder
+        hochohmiger Unterbrechungen ohne sofortiges Auslöten.
+    requirements:
+      operating_state: "Ausgeschaltet, von allen Energiequellen getrennt, Kondensatoren entladen"
+      power_state: de_energized_and_discharged
+      safety_requirements:
+        - "Schaltung zwingend spannungsfrei schalten (Netz, Akku, USB, Hilfsversorgung trennen)"
+        - "Kondensatoren entladen und Spannungsfreiheit vorher im V-DC-Modus verifizieren"
+        - "ESD-Schutzmaßnahmen bei empfindlichen CMOS-/MCU-Platinen beachten"
+    measurement_setup:
+      instrument: "Digitalmultimeter (DMM)"
+      mode: "Resistance (Ohm)"
+      measurement_point: "Knoten A (z. B. Versorgungsschiene)"
+      reference_point: "Knoten B (z. B. zugehöriger GND)"
+      probe_connection: "Messung in beiden Polaritäten durchführen (rot/schwarz tauschen), um Halbleiter-Einfluss zu erkennen."
+      in_circuit_notes: >
+        Das DMM prägt einen eigenen Prüfstrom ein und misst den resultierenden
+        Spannungsabfall. Parallele Widerstände, entladene Kondensatoren (steigender
+        Anzeigewert durch Aufladung), Schutzdioden und aktive ICs verfälschen den
+        Messwert nach unten. Ein niedriger Widerstand auf einer niedervoltigen
+        Hochstromschiene (z. B. Core-Rail) ist daher nicht automatisch ein Kurzschluss!
+    expected_values:
+      value: null
+      unit: "Ohm"
+      classification: circuit_dependent_reference
+      source: "Schaltplan, Ersatzschaltbild oder Vergleichsmessung an identischer bekannter Referenzplatine"
+      notes: "Niemals pauschale Ohm-Grenzwerte für unbekannte Versorgungsschienen annehmen."
+    interpretation:
+      - condition: "very_low_resistance_symmetric_both_polarities"
+        meaning: "Mögliche niederohmige Verbindung (Kurzschluss, defekter MLCC/Halbleiter) ODER reguläre niederohmige Hochstromlast (z. B. CPU/GPU-Core, Motorwicklung, niederohmiger Shunt)."
+        caution: "Erst durch Schaltungsarchitektur, Vergleich oder Isolation bestätigen."
+      - condition: "resistance_rises_steadily"
+        meaning: "DMM-Prüfstrom lädt Parallelkapazitäten auf; typisches Verhalten gesunder entkoppelter Schienen."
+      - condition: "different_readings_when_probes_reversed"
+        meaning: "Prüfspannung des DMM öffnet Halbleiterübergänge im Parallelpfad; In-Circuit-Ohmwert entspricht nicht dem Einzelbauteil."
+      - condition: "open_loop_OL_where_continuity_expected"
+        meaning: "Unterbrechung (Sicherung, Leiterbahn, gebrochener Widerstand, offene Wicklung)."
+    next_steps:
+      - "Bei Verdacht auf Bauteildrift oder Kurzschluss: Bauteil einseitig auslöten bzw. Abschnitt isolieren (measurement_resistance_isolated_006)"
+      - "Ergänzend Diodentest gegen Masse durchführen (measurement_diode_test_008)"
+    related_components:
+      - "comp_resistors_and_potentiometers"
+      - "comp_capacitors"
+    source_references:
+      - "SRC-GH-CIRCUITLENS"
+      - "SRC-GH-EEVBLOG-WIKI"
+      - "SRC-STD-IEC61010-FLUKE"
+    confidence: verified
+
+  - id: measurement_resistance_isolated_006
+    title: "Widerstandsmessung am elektrisch isolierten Bauteil"
+    category: measurement_technology
+    measurement_type: resistance
+    purpose:
+      description: >
+        Verbindliche Bestimmung des tatsächlichen Gleichstromwiderstands eines
+        Widerstands, Shunts, einer Sicherung oder Wicklung ohne Verfälschung
+        durch parallele Schaltungspfade.
+      diagnostic_value: >
+        Liefert eine eindeutige Bestätigung oder Widerlegung eines
+        Bauteildefekts (Wertedrift, Unterbrechung, Kurzschluss) vor dem Ersatz.
+    requirements:
+      operating_state: "Spannungsfrei, mindestens ein Bauteilanschluss elektrisch von der Schaltung getrennt"
+      power_state: de_energized_and_discharged
+      safety_requirements:
+        - "Spannungsfreiheit sicherstellen"
+        - "Bei präzisen Messungen Messspitzen nicht mit bloßen Fingern berühren (Hautwiderstand verfälscht Megaohm-Bereiche)"
+    measurement_setup:
+      instrument: "Digitalmultimeter (bei < 10 Ohm ggf. Relativ-/Nullabgleich der Messleitungen oder 4-Leiter-Kelvin-Messung)"
+      mode: "Resistance (Ohm)"
+      measurement_point: "Anschluss 1 des isolierten Bauteils"
+      reference_point: "Anschluss 2 des isolierten Bauteils"
+      probe_connection: "Vor Messung im niedrigen Ohm-Bereich Messspitzen kurzschließen und Leitungswiderstand ablesen bzw. per REL-Taste abziehen."
+      in_circuit_notes: "Ausgeschlossen durch elektrische Isolation mindestens eines Anschlusses."
+    expected_values:
+      value: null
+      unit: "Ohm"
+      classification: datasheet_value
+      source: "Bauteilaufdruck / Farbcode / SMD-Code / Schaltplan / Herstellerdatenblatt inkl. Toleranz"
+      notes: "Abweichung stets gegen die spezifizierte Bauteiltoleranz (z. B. ±1 %, ±5 %) plus DMM-Messunsicherheit bewerten."
+    interpretation:
+      - condition: "within_tolerance_plus_meter_uncertainty"
+        meaning: "Statischer Gleichstromwiderstand bei Raumtemperatur unauffällig."
+      - condition: "out_of_tolerance_high_or_OL"
+        meaning: "Bauteil hochohmig gedriftet oder thermisch/mechanisch unterbrochen (häufig bei Strommess-, Anlauf- oder Gate-Widerständen)."
+      - condition: "significantly_below_nominal"
+        meaning: "Wicklungsschluss (bei Spulen/Trafos) oder falsch bestücktes/beschädigtes Bauteil."
+    next_steps:
+      - "Bei defektem Widerstand Ursache der Überlastung klären (z. B. kurzgeschlossener MOSFET hinter einem verbrannten Gate- oder Shunt-Widerstand)"
+    related_components:
+      - "comp_resistors_and_potentiometers"
+      - "comp_inductors_transformers_fuses"
+    source_references:
+      - "SRC-STD-IEC61010-FLUKE"
+      - "SRC-GH-EEVBLOG-WIKI"
+    confidence: verified
+
+  - id: measurement_continuity_007
+    title: "Durchgangsprüfung (Leiterbahnen, Sicherungen, Steckverbinder, Massepfad)"
+    category: measurement_technology
+    measurement_type: continuity
+    purpose:
+      description: >
+        Schnelle akustische und numerische Prüfung auf niederohmige Verbindung
+        zwischen zwei Punkten im spannungsfreien Zustand.
+      diagnostic_value: >
+        Effizient zum Verfolgen von Leiterbahnen, Erkennen gerissener Pads,
+        defekter Sicherungen, Kabelbrüche und fehlender Masseverbindungen.
+    requirements:
+      operating_state: "Spannungsfrei und entladen"
+      power_state: de_energized_and_discharged
+      safety_requirements:
+        - "Gerät vollständig von Netz und Akku trennen; Kondensatoren entladen"
+    measurement_setup:
+      instrument: "Digitalmultimeter"
+      mode: "Continuity (Durchgangsprüfer)"
+      measurement_point: "Startpunkt der Verbindung"
+      reference_point: "Endpunkt der Verbindung"
+      probe_connection: "Vorab durch Berühren der Messspitzen Funktion des akustischen Signals prüfen."
+      in_circuit_notes: >
+        Die akustische Schaltschwelle variiert je nach Multimeter erheblich
+        (häufig irgendwo zwischen ~10 Ohm und ~100 Ohm laut Gerätehandbuch).
+        Ein Piepton allein unterscheidet daher nicht zuverlässig zwischen einem
+        0,2-Ohm-Kurzschluss und einem 30-Ohm-Lastpfad — immer den angezeigten
+        Ohm-Wert ablesen!
+    expected_values:
+      value: null
+      unit: "Ohm"
+      classification: circuit_dependent_reference
+      source: "Schaltplan / Leiterbahnverlauf / Multimeter-Handbuch (Piepschwelle)"
+      notes: "Für exakte Bewertung von Übergangswiderständen stets in den Widerstandsmessbereich wechseln oder unter Last den Spannungsabfall messen."
+    interpretation:
+      - condition: "near_zero_ohms_minus_lead_resistance"
+        meaning: "Niederohmige elektrische Verbindung vorhanden."
+      - condition: "beep_but_tens_of_ohms_displayed"
+        meaning: "Kein sicherer niederohmiger Durchgang; möglicher schlechter Kontakt oder paralleler Widerstandspfad."
+      - condition: "no_continuity_OL"
+        meaning: "Unterbrechung im Pfad (Sicherung, Leiterbahn, Stecker, Schalter)."
+    next_steps:
+      - "Bei auffälligem Übergangswiderstand: Lötstellen und Steckkontakte inspizieren oder Spannungsabfall unter Last messen"
+    related_components:
+      - "comp_inductors_transformers_fuses"
+      - "comp_relays_and_optocouplers"
+    source_references:
+      - "SRC-STD-IEC61010-FLUKE"
+      - "SRC-GH-EEVBLOG-WIKI"
+    confidence: verified
+
+  - id: measurement_diode_test_008
+    title: "Diodentest (Halbleiterübergänge & Rail-Referenzsignatur)"
+    category: semiconductors
+    measurement_type: diode_test
+    purpose:
+      description: >
+        Bestimmung der Vorwärts-Spannungsabfall-Signatur (V_f) von PN- und
+        Schottky-Übergängen sowie strukturierte Diodenmode-Prüfung von
+        Versorgungsschienen und Signalleitungen gegen Masse.
+      diagnostic_value: >
+        Zeigt defekte Halbleiter (Kurzschluss in beide Richtungen, offener
+        Übergang) und ermöglicht reproduzierbare Vergleichsmessungen an ICs und
+        Versorgungsschienen.
+    requirements:
+      operating_state: "Spannungsfrei und entladen"
+      power_state: de_energized_and_discharged
+      safety_requirements:
+        - "Schaltung spannungsfrei und Kondensatoren sicher entladen"
+        - "ESD-Schutz beachten"
+    measurement_setup:
+      instrument: "Digitalmultimeter im Diodentest-Modus (Konstantstromquelle, z. B. ca. 0,5–2 mA je nach DMM)"
+      mode: "Diode Test (V)"
+      measurement_point: "Anode (Vorwärts) bzw. Kathode (Sperrrichtung) oder zu prüfender Schaltungsknoten"
+      reference_point: "Kathode bzw. Anode; bei Rail-Signatur häufig rote Prüfspitze an GND und schwarze an Prüfpunkt (Konvention stets explizit dokumentieren!)"
+      probe_connection: "Immer in beiden Polaritäten messen und Polarität protokollieren."
+      in_circuit_notes: "Parallele Widerstände, Spulen oder andere Halbleiter können die Sperrrichtung leitfähig erscheinen lassen; zur sicheren Diagnose Bauteil isolieren."
+    expected_values:
+      value: null
+      unit: "V"
+      classification: typical_experience_value
+      source: "Halbleiterphysik / konkretes Bauteil-Datenblatt (V_F bei DMM-Prüfstrom deutlich unter Nennstrom)"
+      notes: "Silizium-PN-Übergänge zeigen im Diodentest typischerweise etwa 0,5–0,7 V, Schottky-Dioden oft etwa 0,15–0,4 V, Sperrrichtung am isolierten Bauteil OL — dies sind nur typische Erfahrungswerte, keine universellen Datenblattgrenzen."
+    interpretation:
+      - condition: "forward_typical_reverse_OL_isolated"
+        meaning: "Grundfunktion des Übergangs bei kleinem Prüfstrom gegeben; schließt Durchbruch unter voller Sperrspannung oder Leckstrom bei Wärme nicht aus."
+      - condition: "near_0V_both_directions"
+        meaning: "Kurzschluss im Übergang (oder niederohmiger Parallelpfad bei In-Circuit-Messung)."
+      - condition: "OL_both_directions"
+        meaning: "Offener Halbleiterübergang (oder DMM-Prüfspannung zu niedrig, z. B. bei Hochvolt-Diodenketten oder LEDs mit V_F > DMM-Leerlaufspannung)."
+    next_steps:
+      - "Bei auffälligem In-Circuit-Befund: Halbleiter einseitig auslöten und erneut prüfen"
+      - "Bei intaktem Diodentest aber Fehler im Betrieb: Sperrspannungs-, Leckstrom- oder thermische Prüfung in Betracht ziehen"
+    related_components:
+      - "comp_diodes_zener_schottky_rectifiers"
+      - "comp_bjt_mosfet_igbt"
+    source_references:
+      - "SRC-GH-BDFIX"
+      - "SRC-GH-EEVBLOG-WIKI"
+      - "SRC-AN-INFINEON-MOSFET"
+    confidence: verified
+
+  - id: measurement_capacitance_009
+    title: "Kapazitätsmessung am entladenen und isolierten Kondensator"
+    category: components
+    measurement_type: capacitance
+    purpose:
+      description: >
+        Bestimmung der elektrischen Kapazität eines Kondensators zur Prüfung
+        auf Kapazitätsverlust (z. B. Austrocknung), Unterbrechung oder
+        Fehlbestückung.
+      diagnostic_value: >
+        Erkennt gealterte oder unterbrochene Kondensatoren, muss jedoch bei
+        Elektrolytkondensatoren zwingend mit ESR- und Leckstrombewertung
+        kombiniert werden.
+    requirements:
+      operating_state: "Spannungsfrei, Kondensator sicher entladen und elektrisch aus der Schaltung isoliert"
+      power_state: de_energized_and_discharged
+      safety_requirements:
+        - "Kondensator vor Anschluss des Messgeräts kontrolliert entladen (bei Hochvolt-Elkos über geeigneten Entladewiderstand) und Restspannung mit V DC = 0 V verifizieren!"
+        - "Ein geladener Kondensator kann das Messgerät zerstören und Personenschäden verursachen."
+    measurement_setup:
+      instrument: "DMM mit Kapazitätsbereich oder LCR-Meter"
+      mode: "Capacitance (F / uF / nF / pF)"
+      measurement_point: "Anschluss 1 (+ bei polarisierten Elkos)"
+      reference_point: "Anschluss 2 (- bei polarisierten Elkos)"
+      probe_connection: "Mindestens ein Bein ausgelötet; bei kleinen Kapazitäten (pF/nF) kurze Messleitungen und REL-Nullabgleich verwenden."
+      in_circuit_notes: "In-Circuit-Kapazitätsmessungen sind auf Versorgungsschienen fast immer unbrauchbar, weil alle parallel liegenden Entkoppelkondensatoren summiert und durch Halbleiterpfade verfälscht werden."
+    expected_values:
+      value: null
+      unit: "uF"
+      classification: datasheet_value
+      source: "Bauteilaufdruck / Schaltplan / Herstellerdatenblatt (Toleranz beachten, z. B. ±20 % bei vielen Elkos)"
+      notes: "Kapazitätswert allein reicht nicht: Ein Elko mit korrekter Kapazität kann trotzdem einen unzulässig hohen ESR aufweisen."
+    interpretation:
+      - condition: "within_datasheet_tolerance"
+        meaning: "Kapazität im Sollbereich; bei Elkos zusätzlich ESR und Leckstrom prüfen."
+      - condition: "strongly_reduced_capacitance"
+        meaning: "Ausgetrockneter Elektrolyt, geschädigtes Dielektrikum oder gerissener Keramikkondensator."
+      - condition: "unrealistically_high_or_overload"
+        meaning: "Hoher Leckstrom oder Kurzschluss im Dielektrikum (DMM-Ladezeitmessung wird durch Leckstrom verlängert und täuscht zu hohe Kapazität vor!)."
+    next_steps:
+      - "Bei Elkos: ESR-Messung durchführen (measurement_esr_010)"
+      - "Bei Verdacht auf Leckstrom: Isolations-/Widerstandsmessung oder Prüfung bei Nennspannung mit Strombegrenzung"
+    related_components:
+      - "comp_capacitors"
+    source_references:
+      - "SRC-GH-EEVBLOG-WIKI"
+      - "SRC-STD-IEC61010-FLUKE"
+    confidence: verified
+
+  - id: measurement_esr_010
+    title: "ESR-Messung (Equivalent Series Resistance) an Elektrolyt- und Tantalkondensatoren"
+    category: components
+    measurement_type: esr
+    purpose:
+      description: >
+        Erfassung des äquivalenten Serienwiderstands eines Kondensators bei
+        Wechselstrom-Prüffrequenz (typisch 100 kHz bei ESR-Metern/LCR-Metern).
+      diagnostic_value: >
+        Zentrales Verfahren in Schaltnetzteilen und Reglerstufen: Austrocknende
+        Elkos verlieren oft zuerst ihre Niederohmigkeit (ESR steigt stark),
+        wodurch Ripple ansteigt oder Schaltnetzteile nicht mehr stabil starten.
+    requirements:
+      operating_state: "Spannungsfrei und Kondensator vollständig entladen"
+      power_state: de_energized_and_discharged
+      safety_requirements:
+        - "Kondensator vor jeder ESR-Messung sicher entladen und Spannungsfreiheit mit DMM (V DC) prüfen!"
+    measurement_setup:
+      instrument: "ESR-Meter oder LCR-Meter (Prüffrequenz und Prüfspannung dokumentieren, z. B. 100 kHz, < 100 mV_rms für In-Circuit-Eignung)"
+      mode: "ESR (Ohm / mOhm)"
+      measurement_point: "Kondensatoranschluss 1"
+      reference_point: "Kondensatoranschluss 2"
+      probe_connection: "Direkt an den Bauteilanschlüssen mit kurzen Messspitzen; Leitungswiderstand vorher nullen."
+      in_circuit_notes: >
+        Viele ESR-Meter nutzen kleine Wechselspannungen unterhalb der
+        Halbleiter-Flussspannung und erlauben eine In-Circuit-Vorprüfung.
+        Parallele Kondensatoren senken jedoch den gemessenen Gesamtwert und
+        können einen einzelnen defekten Elko maskieren — bei Zweifel auslöten!
+    expected_values:
+      value: null
+      unit: "Ohm"
+      classification: datasheet_value
+      source: "Herstellerdatenblatt der konkreten Kondensatorserie (Kapazität, Nennspannung, Bauform, Low-ESR vs. Standard, Frequenz & Temperatur)"
+      notes: "ESR ist stark temperaturabhängig (kalt höher als warm) und bauteilserienabhängig; pauschale Tabellen sind nur grobe Erfahrungswerte."
+    interpretation:
+      - condition: "within_datasheet_esr_spec"
+        meaning: "ESR im erwarteten Bereich (bei In-Circuit-Messung Parallelkondensatoren berücksichtigen)."
+      - condition: "significantly_elevated_esr"
+        meaning: "Alterung/Austrocknung des Elektrolyts oder interne Kontaktierung beschädigt; hohe Eigenerwärmung und Ripple-Anstieg im Betrieb zu erwarten."
+      - condition: "near_zero_ohms_with_dc_short"
+        meaning: "Kurzschluss im Kondensator oder auf der parallelen Schiene (DC-Widerstand gegenprüfen)."
+    next_steps:
+      - "Bei auffälligem In-Circuit-ESR: Kondensator auslöten, ESR und Kapazität isoliert gegen Datenblatt prüfen"
+      - "Thermische Ursache (z. B. Nähe zu Kühlkörpern, überhöhter Ripple-Strom) mitprüfen"
+    related_components:
+      - "comp_capacitors"
+    source_references:
+      - "SRC-AN-ADI-AN1144"
+      - "SRC-GH-EEVBLOG-WIKI"
+      - "SRC-AN-MICROCHIP-AN27"
+    confidence: verified
+
+  - id: measurement_mosfet_static_011
+    title: "Statische MOSFET-Prüfung (Gate-Isolation, Drain-Source, Body-Diode & Gate-Widerstand)"
+    category: semiconductors
+    measurement_type: diode_test
+    purpose:
+      description: >
+        Systematische Vorprüfung eines Leistungs-MOSFETs (und seines
+        Gate-Widerstands) auf Gate-Oxid-Durchbruch, Drain-Source-Kurzschluss
+        und Body-Dioden-Integrität.
+      diagnostic_value: >
+        Erkennt typische Totalausfälle zuverlässig und verhindert Folgeschäden
+        durch unerkannte Gate-Source-Kurzschlüsse oder zerstörte Gate-Treiber.
+    requirements:
+      operating_state: "Spannungsfrei, Zwischenkreis vollständig entladen und verifiziert; für eindeutige Aussage MOSFET ausgebaut"
+      power_state: de_energized_and_discharged
+      safety_requirements:
+        - "Zwischenkreis- und Snubber-Kondensatoren sicher entladen und Spannungsfreiheit messen"
+        - "ESD-Schutz beim Umgang mit isoliertem MOSFET (empfindliches Gate-Oxid!)"
+    measurement_setup:
+      instrument: "Digitalmultimeter (Diodentest + Widerstandsmessbereich)"
+      mode: "Diode Test & Resistance (Ohm)"
+      measurement_point: "Anschlüsse Gate (G), Drain (D), Source (S) gemäß konkretem Bauteil-Datenblatt"
+      reference_point: "Jeweiliger Gegenanschluss (G-S, G-D, D-S in beiden Polaritäten)"
+      probe_connection: "Vor D-S-Prüfung Gate kurz mit Source verbinden (entladen), damit keine Restladung auf C_iss den Kanal ungewollt leitend hält."
+      in_circuit_notes: "In bestückten Schaltungen beeinflussen parallele MOSFET-Bänke, Gate-Pulldown-Widerstände, Treiber-ICs und Snubber die Messung; sichere Diagnose erfordert Ausbau."
+    expected_values:
+      value: null
+      unit: "V / Ohm"
+      classification: datasheet_value
+      source: "Konkretes MOSFET-Datenblatt (Pinbelegung, Kanal-Typ N/P, V_GS(th), Body-Dioden-Polarität)"
+      notes: "Body-Diode leitet bei N-Kanal von Source (+) nach Drain (-), bei P-Kanal umgekehrt; Gate muss zu Source und Drain hochohmig (OL) sein."
+    interpretation:
+      - condition: "low_resistance_or_short_between_G_and_S_or_D"
+        meaning: "Gate-Oxid durchbrochen -> MOSFET defekt; zwingend Gate-Widerstand und Gate-Treiberstufe auf Folgeschäden prüfen!"
+      - condition: "short_between_D_and_S_with_gate_discharged"
+        meaning: "Drain-Source-Strecke legiert/kurzgeschlossen -> MOSFET defekt; vor Ersatz Ursache (Überlast, Kühlung, Treiber, Snubber) klären."
+      - condition: "body_diode_normal_and_gate_isolated"
+        meaning: "Statische Basisprüfung bestanden; garantiert jedoch nicht volle Sperrspannungsfestigkeit, R_DS(on) oder Schaltverhalten unter Last."
+    next_steps:
+      - "Gate-Vorwiderstand (R_G), Pulldown-Widerstand und Gate-Treiber-IC prüfen"
+      - "Bei parallelen MOSFET-Bänken alle parallel geschalteten Transistoren einzeln prüfen"
+      - "Vor erstem Wiedereinschalten Gate-Ansteuersignal ggf. ohne Leistungsspannung/strombegrenzt prüfen"
+    related_components:
+      - "comp_bjt_mosfet_igbt"
+    source_references:
+      - "SRC-AN-INFINEON-MOSFET"
+      - "SRC-GH-EMERSONEIMS"
+      - "SRC-GH-EEVBLOG-WIKI"
+    confidence: verified
+
+  - id: measurement_ripple_oscilloscope_012
+    title: "Restwelligkeits- (Ripple) und Schaltknotenmessung mit dem Oszilloskop"
+    category: power_electronics
+    measurement_type: ripple_noise
+    purpose:
+      description: >
+        Erfassung der Wechselspannungs-Restwelligkeit auf einer
+        DC-Versorgungsschiene sowie Beurteilung von Schaltflanken und
+        Regelstabilität ohne Verfälschung durch Masseschleifen.
+      diagnostic_value: >
+        Deckt defekte Ausgangselkos (hoher ESR), Regelungsschwingungen und
+        instabile Schaltnetzteile auf, die mit einem DMM im DC-Modus unauffällig
+        erscheinen können.
+    requirements:
+      operating_state: "Eingeschaltet unter definierter Last (Leerlauf vs. Nennlast dokumentieren)"
+      power_state: energized
+      safety_requirements:
+        - "Schutzleiter-Bezug (PE) des Oszilloskop-Masseanschlusses zwingend beachten! Niemals Standard-Tastkopf-Masse an nicht-isolierte Primärkreise anschließen (Kurzschluss- und Lebensgefahr)!"
+        - "Für potenzialfreie Primärmessungen ausschließlich geeigneten Differenzialtastkopf verwenden."
+    measurement_setup:
+      instrument: "Oszilloskop (Bandbreitenbegrenzung z. B. 20 MHz für Ripple-Spezifikation gemäß Datenblatt)"
+      mode: "AC-Kopplung (für Ripple auf DC-Schiene) bzw. DC-Kopplung (für Schaltknoten)"
+      measurement_point: "Direkt an den Anschlüssen des Ausgangskondensators (bzw. Schaltknoten)"
+      reference_point: "Masseanschluss desselben Ausgangskondensators mittels kurzer Massefeder (Tip-and-Barrel)"
+      probe_connection: "Lange Krokodil-Masseleitung abnehmen; kurze Massefeder oder Koaxial-Adapter verwenden; 10x-Tastkopf vorab kompensieren."
+      in_circuit_notes: "Lange Masseleitungen wirken als Empfangsantenne für magnetische Schaltfelder und erzeugen künstliche Spannungsspitzen."
+    expected_values:
+      value: null
+      unit: "mV_pp"
+      classification: datasheet_value
+      source: "Netzteil-Spezifikation oder Regler-Datenblatt (inkl. Messbandbreite und Lastbedingungen)"
+      notes: "Akzeptable Restwelligkeit ist strikt schaltungs- und anwendungsabhängig."
+    interpretation:
+      - condition: "ripple_within_spec_clean_waveform"
+        meaning: "Ausgangsfilterung und Regelkreis im gemessenen Lastpunkt stabil."
+      - condition: "elevated_switching_frequency_ripple"
+        meaning: "Ausgangskondensator mit erhöhtem ESR/Kapazitätsverlust oder unzureichende Filterung."
+      - condition: "low_frequency_oscillation_or_burst_hiccup"
+        meaning: "Regelkreis-Instabilität (Feedback/Optokoppler/Kompensation) oder periodische Überstrom-/Überspannungs-Schutzabschaltung."
+    next_steps:
+      - "Bei hohem Ripple: Ausgangskondensatoren auf ESR und Kapazität prüfen"
+      - "Bei Hiccup/Burst: Ausgangslast trennen/reduzieren und Feedback-/Versorgungspfad des Controllers prüfen"
+    related_components:
+      - "comp_capacitors"
+      - "comp_smps_and_power_stages"
+    source_references:
+      - "SRC-AN-ADI-SMPS-LAB"
+      - "SRC-AN-ADI-AN1144"
+      - "SRC-AN-MICROCHIP-AN27"
+    confidence: verified
+
+  - id: measurement_load_cell_bridge_013
+    title: "Wägezellen-Brückenprüfung (Widerstandssymmetrie, Erregerspannung & mV-Differenzsignal)"
+    category: sensors
+    measurement_type: bridge_differential_mv
+    purpose:
+      description: >
+        Dreistufige Prüfung einer Dehnungsmessstreifen-Vollbrücke (Wheatstone-Brücke):
+        (1) stromlose Eingangs-/Ausgangs- und Zweigwiderstände, (2) Erregerspannung
+        (E+/E-) im Betrieb und (3) differenzielles Ausgangssignal (S+/S-) ohne und
+        mit definierter Prüfmasse.
+      diagnostic_value: >
+        Trennt eindeutig Defekte der Wägezelle/Verkabelung von Fehlern im
+        Instrumentenverstärker, ADC (z. B. HX711), Spannungsregler oder Controller.
+    requirements:
+      operating_state: "Stufe 1: spannungsfrei & abgeklemmt; Stufen 2–3: eingeschaltet, Waage ruhig und waagerecht aufgestellt"
+      power_state: device_dependent
+      safety_requirements:
+        - "Schutzkleinspannung, ESD-Schutz; mechanische Überlastung der Wägezelle vermeiden"
+    measurement_setup:
+      instrument: "Hochauflösendes Digitalmultimeter (mV-DC-Bereich mit mind. 0,1 mV Auflösung) + Widerstandsbereich"
+      mode: "Resistance (Stufe 1) und DC mV (Stufen 2–3)"
+      measurement_point: "E+ (Erregung +) bzw. S+ (Signal +)"
+      reference_point: "E- (Erregung -) bzw. S- (Signal -)"
+      probe_connection: "In Stufe 3 differenziell direkt zwischen S+ und S- messen (nicht gegen GND, außer zur separaten Gleichtaktprüfung S+/GND und S-/GND ≈ V_exc/2)."
+      in_circuit_notes: "In Stufe 1 Wägezelle möglichst abstecken/ablöten, da sonst der Verstärker-/Regler-Parallelpfad den Brückenwiderstand verfälscht."
+    expected_values:
+      value: null
+      unit: "mV / Ohm"
+      classification: calculated_value
+      source: "Wägezellen-Datenblatt (Nennwiderstand R_in/R_out, Nennkennwert in mV/V) und Formel U_diff_FS = V_exc * Empfindlichkeit"
+      notes: "Beispiel zur Formel (nicht als universeller Sollwert!): Bei V_exc = 5,0 V und 2,0 mV/V beträgt der rechnerische Vollausschlag 10,0 mV; im unbelasteten Zustand liegt das Signal nahe 0 mV (zzgl. Nullpunkt-Offset laut Datenblatt)."
+    interpretation:
+      - condition: "bridge_resistances_symmetric_and_mv_changes_smoothly_with_load"
+        meaning: "Wägezelle elektrisch plausibel; Instabilität oder Anzeigeproblem liegt wahrscheinlich im Verstärker, ADC, Referenzspannung, Lötstellen oder Firmware."
+      - condition: "asymmetric_branch_resistance_or_open_circuit"
+        meaning: "Leitungsbruch, defekter Dehnungsmessstreifen oder beschädigte Brückenverbindung."
+      - condition: "excitation_voltage_unstable_or_missing"
+        meaning: "Fehler im Erreger-Regler oder der Versorgungsschiene vor der Wägezelle."
+      - condition: "signal_drifts_or_jumps_mechanically_unloaded"
+        meaning: "Feuchtigkeit/Isolationsfehler am DMS, kalte Lötstelle an S+/S-, EMI-Einstreuung oder mechanische Verspannung."
+    next_steps:
+      - "Bei intakter Wägezelle: Gleichtaktspannung an S+/S- gegen GND und Versorgung/Takt am ADC (z. B. HX711 AVDD/DVDD/DOUT/PD_SCK) prüfen"
+      - "Bei auffälligem Nullpunkt-Offset: mechanische Überlastung/Verformung der Wägezelle prüfen"
+    related_components:
+      - "comp_load_cells_and_wheatstone_bridges"
+    source_references:
+      - "SRC-AN-TI-SLYP163"
+      - "SRC-STD-HBM-WHEATSTONE"
+      - "SRC-GH-STRONGTRAK"
+    confidence: verified
+
+  - id: measurement_hv_discharge_verify_014
+    title: "Sicherheitsprüfung auf Spannungsfreiheit und Restladung an Zwischenkreiskondensatoren"
+    category: power_electronics
+    measurement_type: dc_voltage
+    purpose:
+      description: >
+        Verbindliche Verifikation der Spannungsfreiheit an Primär- und
+        Zwischenkreiskondensatoren nach Netztrennung und kontrollierter
+        Entladung vor jeder berührenden Arbeit oder Widerstandsmessung.
+      diagnostic_value: >
+        Zwingende Sicherheitsvoraussetzung: Defekte Entladewiderstände oder
+        unterbrochene Schaltstufen können gefährliche Hochspannung über Minuten
+        oder Stunden auf dem Zwischenkreiskondensator halten.
+    requirements:
+      operating_state: "Allpolig vom Netz getrennt, Entladung durchgeführt"
+      power_state: de_energized_and_discharged
+      safety_requirements:
+        - "Geeignetes DMM (mind. CAT II/III 600 V DC) vorher an bekannter Spannungsquelle auf Funktion prüfen (Prüfen-Messen-Prüfen)"
+        - "Niemals Kondensatoren mit einem Schraubendreher kurzschließen (Lichtbogen-, Spritzer-, Leiterbahn- und Bauteilschaden!)"
+        - "Kontrollierte Entladung über geeigneten, spannungs- und impulsfesten Leistungswiderstand mit isolierten Leitungen"
+    measurement_setup:
+      instrument: "Digitalmultimeter (V DC, hoher Spannungsbereich)"
+      mode: "DC Voltage (V DC)"
+      measurement_point: "Pluspol des Zwischenkreis- bzw. Primärkondensators"
+      reference_point: "Minuspol desselben Kondensators (Primär-GND)"
+      probe_connection: "Mit isolierten Messspitzen direkt an den Kondensatoranschlüssen messen; nach kurzer Wartezeit (dielektrische Absorption / Spannungserholung) erneut prüfen."
+      in_circuit_notes: "Bei mehreren in Serie geschalteten Zwischenkreiskondensatoren jeden Kondensator einzeln und die Gesamtspannung prüfen."
+    expected_values:
+      value: 0
+      unit: "V"
+      classification: manufacturer_spec
+      source: "Allgemeine Arbeitssicherheit / IEC 61010 / Gerätesicherheitsvorschriften"
+      notes: "Arbeiten erst aufnehmen, wenn die gemessene Restspannung zuverlässig nahe 0 V liegt und auch nach kurzer Wartezeit nicht wieder gefährlich ansteigt."
+    interpretation:
+      - condition: "voltage_near_0V_and_stable"
+        meaning: "Kondensator entladen; spannungsfreie Messungen (Ohm, Diode, ESR) an diesem Abschnitt zulässig."
+      - condition: "residual_voltage_present"
+        meaning: "Gefährliche Restladung vorhanden! Erneut kontrolliert über geeigneten Entladewiderstand entladen und erneut messen."
+    next_steps:
+      - "Nach bestätigter Spannungsfreiheit erst mit visueller Inspektion, Sicherungs-, Gleichrichter- und Halbleiterprüfung beginnen"
+    related_components:
+      - "comp_capacitors"
+      - "comp_smps_and_power_stages"
+    source_references:
+      - "SRC-STD-IEC61010-FLUKE"
+      - "SRC-GH-SMPS-GUIDE"
+    confidence: verified

@@ -1,0 +1,361 @@
+case_id: smps_no_output_001
+title: "Schaltnetzteil (Flyback): Keine Ausgangsspannung (Kurzgeschlossene Sekundär-Schottky-Diode infolge gealtertem Ausgangselko)"
+case_type: fictional_training_case
+status: verified
+device:
+  category: power_supplies
+  model: "Training-Flyback-Netzteil PSU-12V2A (Fiktives Schulungsmodell)"
+  board_designation: "FLY12V-SIM-B"
+  hardware_revision: "Rev 2.1 (Simuliert)"
+  architecture_ref: arch_smps_flyback
+symptom:
+  description: >
+    Das netzgespeiste 12-V-/2-A-Schaltnetzteil liefert an den Ausgangsklemmen
+    keinerlei Ausgangsspannung (0 V); die sekundäre grüne Betriebs-LED bleibt aus.
+  onset_context: >
+    Laut fiktivem Anwenderbericht war das Netzteil rund 4 Jahre im Dauerbetrieb
+    in einem warmen Schaltschrank montiert; beim letzten Einschalten fiel die
+    gespeiste Steuerung ohne Sicherungsauslösung in der Hausverteilung aus.
+observations:
+  - id: OBS-1
+    description: "Ausgangs-Betriebs-LED bleibt aus; bei sehr genauem Hinhören ist aus dem Transformatorbereich ein leises, periodisches Klicken (ca. 1–2 Hz) wahrnehmbar."
+    observation_type: auditory
+  - id: OBS-2
+    description: "Nach Netztrennung und Öffnen des Gehäuses: Primärsicherung F1 ist äußerlich nicht geschwärzt; keine verbrannten Bauteile oder Brandgeruch sichtbar."
+    observation_type: visual
+  - id: OBS-3
+    description: "Sekundärer Ausgangselko C202 (Aufdruck: 1000 uF / 16 V Low-ESR) steht direkt neben dem Kühlblech der Sekundär-Schottky-Doppeldiode D201; die Elko-Kappe ist leicht nach oben gewölbt."
+    observation_type: visual
+architecture:
+  architecture_id: arch_smps_flyback
+  known_blocks:
+    - "Netzeingang 230 V AC, Sicherung F1, NTC, EMI-Filter, Primär-Brückengleichrichter BD1, Zwischenkreiskondensator C1 (400 V)"
+    - "Primär-PWM-Controller U1 mit Hilfswicklung/VCC-Elko, Leistungs-MOSFET Q1 und Source-Shunt R_CS"
+    - "Galvanisch trennender Flyback-Transformator T1"
+    - "Sekundär-Schottky-Doppeldiode D201 (gemeinsame Kathode) und Low-ESR-Ausgangsfilter (C202, L201, C203)"
+    - "Rückkopplung über TL431-Referenz und Optokoppler U2"
+  unknown_details:
+    - "Kein Herstellerschaltplan vorhanden; genaue Schaltfrequenz und Hiccup-Abschaltschwelle von U1 sind nicht dokumentiert."
+possible_causes:
+  - "Primärseitiger Ausfall (ausgelöste Netzsicherung F1, defekter Gleichrichter BD1 oder kurzgeschlossener Schalt-MOSFET Q1)"
+  - "Kurzschluss auf der Sekundärseite (z. B. defekte Sekundär-Schottky-Diode D201 oder Ausgangskondensator), wodurch der Primär-Controller im Überstrom-/Hiccup-Modus periodisch neu anläuft"
+  - "Defekte Anlauf- oder Hilfsversorgung des PWM-Controllers U1 (hochohmiger Start-up-Widerstand oder trockener VCC-Elko)"
+  - "Fehler im Feedback-Kreis (Optokoppler/TL431) führt zu sofortiger Überspannungsabschaltung (OVP)"
+hypotheses:
+  - id: H1
+    priority: 1
+    rationale: "Das leise periodische Klicken (OBS-1) ist typisch für einen aktiven Hiccup-/Überstromschutz bei funktionierendem Primär-Anlauf; ein Sekundärkurzschluss (z. B. D201) lässt sich nach sicherer Entladung komplett spannungsfrei prüfen."
+    description: "Kurzschluss in der Sekundärgleichrichtung (Schottky-Diode D201) oder am Ausgangsfilter zwingt das Schaltnetzteil in den Hiccup-Schutzmodus."
+    status: supported
+    evidence:
+      - OBS-1
+      - OBS-3
+      - M1
+      - M3
+      - M4
+      - M5
+      - M6
+  - id: H2
+    priority: 2
+    rationale: "Bei fehlendem Ausgang muss ein Primär-Totalausfall (F1, BD1, Q1) immer frühzeitig ausgeschlossen werden, bevor unnötig primärseitig weiter gesucht wird."
+    description: "Ausgelöste Primärsicherung F1, defekter Gleichrichter BD1 oder kurzgeschlossener Primär-MOSFET Q1."
+    status: contradicted
+    evidence:
+      - OBS-1
+      - M3
+  - id: H3
+    priority: 3
+    rationale: "Auch ein gealterter primärer VCC-Hilfselko erzeugt periodisches Klicken (Start-up/UVLO-Schleife), ohne dass ein Sekundärkurzschluss vorliegt."
+    description: "Ausgetrockneter primärer VCC-Hilfskondensator oder hochohmiger Anlaufwiderstand verursacht periodische Anlaufversuche ohne Sekundärkurzschluss."
+    status: contradicted
+    evidence:
+      - M4
+      - M5
+  - id: H4
+    priority: 4
+    rationale: "Ein Feedback-Fehler könnte OVP/Restart auslösen, ist aber erst zu prüfen, wenn kein harter Last-/Diodenkurzschluss vorliegt."
+    description: "Defekter Optokoppler oder Shunt-Regler (TL431) im Rückkopplungszweig."
+    status: weakened
+    evidence:
+      - M4
+      - M5
+measurements:
+  - id: M1
+    procedure_ref: measurement_dc_voltage_rail_001
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Am Netz angeschlossen (Leerlauf, ohne angeschlossene externe Last)"
+      power_source_state: "230 V AC Netzeingang aktiv"
+      supply_voltage_nominal: "12,0 V DC (Hersteller-Typenschild)"
+      ambient_temp_c: 23
+      safety_precautions:
+        - "Messung ausschließlich an der berührungssicheren, galvanisch getrennten Sekundärklemme"
+        - "CAT-III-DMM verwendet; Primärbereich während dieser Messung unberührt"
+      special_notes: "Verifiziert zunächst sicher das Symptom ohne Last."
+    measurement_point: "Sekundärausgang +12V_OUT Klemme"
+    reference_point: "Sekundär-GND Klemme (0 V COLD)"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "DC Voltage (V DC)"
+    probe_connection: "Schwarze Messspitze an Sekundär-GND, rote an +12V_OUT."
+    expected:
+      range_or_value: "11,4 V bis 12,6 V DC (12,0 V ±5 %)"
+      classification: manufacturer_spec
+      basis: "Geräte-Typenschild (12 V DC / 2,0 A)."
+    measured_value: 0.02
+    unit: "V"
+    interpretation: >
+      Auch im Leerlauf ohne externe Last liegt keine 12-V-Ausgangsspannung an
+      (0,02 V DC, leicht zuckend). Ein externer Lastkurzschluss ist damit
+      ausgeschlossen; der Fehler liegt intern im Netzteil.
+  - id: M2
+    procedure_ref: measurement_hv_discharge_verify_014
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Allpolig vom Netz getrennt, Zwischenkreiskondensator C1 über 2,2-kOhm-/5-W-Entladewiderstand entladen"
+      power_source_state: "Netzkabel abgezogen, entladen"
+      supply_voltage_nominal: "0 V DC Sicherheitsziel"
+      ambient_temp_c: 23
+      safety_precautions:
+        - "DMM vorher an bekannter 9-V-Quelle auf Funktion getestet (Prüfen-Messen-Prüfen)"
+        - "Entladung über isolierten Leistungswiderstand, niemals per Schraubendreher"
+        - "Nach 15 Sekunden Kontrollmessung gegen Spannungserholung (dielektrische Absorption)"
+      special_notes: "Zwingende Sicherheitsvoraussetzung vor jeder berührenden/stromlosen Prüfung."
+    measurement_point: "Zwischenkreiskondensator C1 Pluspol"
+    reference_point: "Zwischenkreiskondensator C1 Minuspol (Primär-GND HOT)"
+    instrument: "CAT-III 600 V Digitalmultimeter"
+    mode: "DC Voltage (V DC)"
+    probe_connection: "Isolierte Messspitzen direkt an den Anschlüssen von C1."
+    expected:
+      range_or_value: "< 1,0 V DC (stabil nahe 0 V)"
+      classification: manufacturer_spec
+      basis: "Arbeitssicherheitsanforderung für spannungsfreie Widerstandsmessungen (IEC 61010)."
+    measured_value: 0.1
+    unit: "V"
+    interpretation: >
+      Der Hochvolt-Zwischenkreis ist sicher entladen (0,1 V DC, kein erneuter
+      Anstieg). Stromlose Durchgangs-, Dioden- und ESR-Messungen können jetzt
+      gefahrlos durchgeführt werden.
+  - id: M3
+    procedure_ref: measurement_continuity_007
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei und entladen (bestätigt durch M2)"
+      power_source_state: "Vom Netz getrennt"
+      supply_voltage_nominal: null
+      ambient_temp_c: 23
+      safety_precautions:
+        - "Spannungsfreiheit durch M2 belegt"
+      special_notes: "Prüft schnell die Primärsicherung F1."
+    measurement_point: "Netzsicherung F1 Anschluss 1"
+    reference_point: "Netzsicherung F1 Anschluss 2"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Continuity / Resistance (Ohm)"
+    probe_connection: "Direkt über die Anschlüsse von F1."
+    expected:
+      range_or_value: "< 1 Ohm"
+      classification: datasheet_value
+      basis: "Kaltwiderstand einer intakten trägen Feinsicherung."
+    measured_value: 0.3
+    unit: "Ohm"
+    interpretation: >
+      Die Primärsicherung F1 ist vollständig intakt (0,3 Ohm). Zusammen mit dem
+      hörbaren Hiccup-Klicken (OBS-1) widerlegt dies einen harten Primärkurzschluss
+      (H2). Der Fokus richtet sich unmittelbar auf die Sekundärseite.
+  - id: M4
+    procedure_ref: measurement_diode_test_008
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei und entladen (bestätigt durch M2)"
+      power_source_state: "Vom Netz getrennt"
+      supply_voltage_nominal: null
+      ambient_temp_c: 23
+      safety_precautions:
+        - "Sekundärkondensatoren ebenfalls auf 0 V geprüft"
+      special_notes: "In-Circuit-Diodenprüfung der 12-V-Sekundärschiene in beiden Polaritäten."
+    measurement_point: "Sekundäre 12-V-Schiene (Kathode D201 / +12V_OUT)"
+    reference_point: "Sekundär-GND (0 V COLD)"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "Diode Test (V)"
+    probe_connection: "Messung 1: rot an GND, schwarz an +12V_OUT; Messung 2: Polarität getauscht."
+    expected:
+      range_or_value: "Rot an GND / schwarz an +12V_OUT: ca. 0,15–0,40 V (Schottky-Typ); umgekehrt: deutlich höher bzw. steigend/OL"
+      classification: typical_experience_value
+      basis: "Typische Vorwärtsspannung einer Schottky-Sekundärdiode bei DMM-Prüfstrom (exakte Grenze bauteilabhängig)."
+    measured_value: "0.003 V (beide Polaritäten: 0,003 V / 0,003 V)"
+    unit: "V"
+    interpretation: >
+      Nahezu 0,000 V in beiden Polaritäten zeigen einen harten Kurzschluss auf der
+      12-V-Sekundärschiene an. Hauptverdächtige sind die Leistungs-Schottky-Doppeldiode
+      D201 oder ein durchgeschlagener Sekundärkondensator.
+  - id: M5
+    procedure_ref: measurement_diode_test_008
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei, Sekundär-Schottky-Doppeldiode D201 (TO-220) ausgelötet"
+      power_source_state: "Vom Netz getrennt"
+      supply_voltage_nominal: null
+      ambient_temp_c: 23
+      safety_precautions:
+        - "Kühlkörperverschraubung und Isolierscheibe dokumentiert"
+      special_notes: "Isolierte Prüfung der beiden Diodenstrecken von D201 (Anode 1/2 zu Mittelpin Kathode) plus Kontrolle der entlasteten 12-V-Schiene."
+    measurement_point: "D201 Anode 1 und Anode 2 (isoliert) sowie Platine +12V_OUT"
+    reference_point: "D201 Kathode (Mittelpin) bzw. Sekundär-GND"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "Diode Test (V)"
+    probe_connection: "Jede Diodenstrecke in Durchlass- und Sperrrichtung gemessen."
+    expected:
+      range_or_value: "Intakte Schottky-Diode: ca. 0,18–0,35 V vorwärts, OL rückwärts"
+      classification: datasheet_value
+      basis: "Datenblatt einer 100-V-/10-A-Schottky-Doppeldiode bei ca. 1 mA DMM-Prüfstrom."
+    measured_value: "D201 Strecke 1 & 2 = 0.002 V in beide Richtungen; Platine +12V_OUT ohne D201 = OL / 0.62 V"
+    unit: "V"
+    interpretation: >
+      D201 ist eindeutig durchlegiert und kurzgeschlossen. Ohne D201 ist der
+      Kurzschluss auf der 12-V-Platinenschiene vollständig verschwunden. Vor dem
+      Ersatz muss jedoch gemäß OBS-3 zwingend geprüft werden, ob der gewölbte
+      Ausgangselko C202 den Ausfall begünstigt hat!
+  - id: M6
+    procedure_ref: measurement_esr_010
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei, Ausgangselko C202 (1000 uF / 16 V Low-ESR) ausgelötet und entladen"
+      power_source_state: "Vom Netz getrennt"
+      supply_voltage_nominal: null
+      ambient_temp_c: 23
+      safety_precautions:
+        - "Kondensator vor Anschluss ans ESR-/LCR-Meter entladen"
+      special_notes: "Ursachenprüfung (Underlying Cause Check) anhand Beobachtung OBS-3."
+    measurement_point: "C202 Pluspol (isoliert)"
+    reference_point: "C202 Minuspol (isoliert)"
+    instrument: "LCR-/ESR-Meter (100 kHz, 50 mV_rms)"
+    mode: "ESR (Ohm) & Capacitance (uF)"
+    probe_connection: "Kurze Kelvin-Klemmen direkt an den Beinen von C202."
+    expected:
+      range_or_value: "ESR < 0,08 Ohm bei 100 kHz; Kapazität 800–1200 uF (±20 %)"
+      classification: datasheet_value
+      basis: "Herstellerdatenblatt einer 1000-uF-/16-V-Low-ESR-105-°C-Serie."
+    measured_value: "ESR = 7.8 Ohm; Kapazität = 310 uF"
+    unit: "Ohm / uF"
+    interpretation: >
+      C202 ist massiv ausgetrocknet (ESR rund 100x über Spezifikation, über
+      65 % Kapazitätsverlust). Durch die fehlende Glättung stiegen Ripple-Strom,
+      Spannungsspitzen und thermische Belastung an D201 erheblich an. Ein alleiniger
+      Tausch von D201 ohne Ersatz von C202 hätte zu hohem Ausgangs-Ripple und
+      erneutem Frühausfall geführt!
+diagnostic_steps:
+  - step: 1
+    goal: "Symptom im Leerlauf auf der sicheren Sekundärseite bestätigen."
+    why_this_step_first_or_next: "Trennt ohne jedes Hochspannungsrisiko externe Lastfehler von einem internen Netzteilfehler."
+    measurement_ref: M1
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M1
+        reason: "0,02 V im Leerlauf bei hörbarem Hiccup-Klicken deuten auf internen Überstrom-/Schutzbetrieb hin."
+    next_decision: "Netzteil allpolig trennen, Zwischenkreiskondensator entladen und Spannungsfreiheit messen (M2)."
+  - step: 2
+    goal: "Sicheren spannungsfreien Arbeitszustand im Primärkreis herstellen und dokumentieren."
+    why_this_step_first_or_next: "Pflichtschritt vor jeder berührenden oder stromlosen Widerstandsmessung in einem Schaltnetzteil."
+    measurement_ref: M2
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: unresolved
+        evidence_ref: M2
+        reason: "Sicherheitsfreigabe für stromlose Diagnose erteilt; Primärstatus wird als Nächstes geprüft."
+    next_decision: "Primärsicherung F1 per Durchgangsmessung prüfen (M3)."
+  - step: 3
+    goal: "Einen harten Primärkurzschluss (F1/BD1/Q1) ausschließen oder bestätigen."
+    why_this_step_first_or_next: "Eine einzelne stromlose Messung über F1 trennt primärseitige Totalschäden sofort von Anlauf- oder Sekundärfehlern."
+    measurement_ref: M3
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: contradicted
+        evidence_ref: M3
+        reason: "Intakte Primärsicherung (0,3 Ohm) plus periodisches Klicken widerlegen einen harten Primärkurzschluss."
+    next_decision: "Sekundärschiene im Diodentest gegen Sekundär-GND prüfen (M4)."
+  - step: 4
+    goal: "Prüfen, ob ein Sekundärkurzschluss den Primär-Controller in den Hiccup-Modus zwingt."
+    why_this_step_first_or_next: "Unterscheidet direkt zwischen Sekundärkurzschluss (H1) und primärer VCC-/Anlaufstörung (H3)."
+    measurement_ref: M4
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M4
+        reason: "0,003 V in beiden Polaritäten bestätigen einen harten Sekundärkurzschluss."
+      - hypothesis_id: H3
+        new_status: contradicted
+        evidence_ref: M4
+        reason: "Der Hiccup-Modus wird kausal durch den harten Sekundärkurzschluss erklärt."
+      - hypothesis_id: H4
+        new_status: weakened
+        evidence_ref: M4
+        reason: "Kein Hinweis auf OVP-Regelungsfehler; primäres Problem ist ein Last-/Diodenkurzschluss."
+    next_decision: "Schottky-Doppeldiode D201 auslöten und isoliert prüfen (M5)."
+  - step: 5
+    goal: "Defektes Bauteil auf der Sekundärseite isoliert bestätigen."
+    why_this_step_first_or_next: "Trennt die Schottky-Diode eindeutig von parallelen Kondensatoren und der Sekundärwicklung."
+    measurement_ref: M5
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M5
+        reason: "D201 ist isoliert kurzgeschlossen (0,002 V); die Platine ist danach kurzschlussfrei."
+    next_decision: "Gewölbten Ausgangselko C202 (OBS-3) auslöten und ESR/Kapazität als mögliche Begleit-/Folgeursache prüfen (M6)."
+  - step: 6
+    goal: "Begleit- und Folgeursache (thermisch gealterter Ausgangselko C202) quantifizieren."
+    why_this_step_first_or_next: "Sichert nachhaltige Reparatur statt bloßer Symptombehandlung."
+    measurement_ref: M6
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M6
+        reason: "C202 zeigt 7,8 Ohm ESR statt < 0,08 Ohm; erklärt Überlastung und hohe Restwelligkeit."
+    next_decision: "D201 sowie C202 (und Prüfung benachbarter Sekundärelkos C203) durch spezifikationsgerechte Low-ESR-Bauteile ersetzen und unter Last verifizieren."
+root_cause:
+  status: confirmed
+  description: >
+    Durchlegierte Sekundär-Schottky-Doppeldiode D201 (harter Kurzschluss auf der
+    12-V-Schiene) in Verbindung mit massiv ausgetrocknetem Low-ESR-Ausgangselko
+    C202 (ESR = 7,8 Ohm, Kapazität 310 uF statt 1000 uF). Der Primär-PWM-Controller
+    schützte sich korrekt über den periodischen Hiccup-Modus.
+  supporting_evidence:
+    - OBS-1
+    - OBS-3
+    - M1
+    - M3
+    - M4
+    - M5
+    - M6
+  underlying_cause_check: >
+    Benachbarten Ausgangselko C203 sowie primären VCC-Elko ebenfalls auf ESR
+    geprüft (Werte innerhalb Datenblatt); Kühlkörper-Wärmeleitverbindung an D201
+    erneuert; Luft-/Kriechstrecken an der Isolationsbarriere kontrolliert.
+repair:
+  status: performed_simulated
+  action: >
+    Sekundär-Schottky-Doppeldiode D201 durch typgleiches Bauteil (mindestens
+    identische Sperrspannung V_RRM, Nennstrom I_F und Gehäuse/Wärmeübergang)
+    sowie C202 durch 1000-uF-/16-V-105-°C-Low-ESR-Markenelko ersetzt.
+  precautions_before_power_on:
+    - "Sekundärschiene stromlos per Diodentest verifiziert (0,24 V vorwärts, OL rückwärts)."
+    - "Platine auf Lötzinnreste im Bereich der Isolationsbarriere geprüft."
+    - "Erstinbetriebnahme über Strombegrenzungs-Vorschaltlampe / Trenntransformator bzw. zugelassenen Prüfplatz ohne Last."
+verification:
+  status: passed_simulated
+  results:
+    - "Simulierte Messung (fictional_training_value): Ausgangsspannung im Leerlauf = 12,04 V DC; bei 2,0 A Nennlast = 11,96 V DC (innerhalb 12,0 V ±5 %)."
+    - "Simulierte Oszilloskop-Ripple-Messung (measurement_ripple_oscilloscope_012, 20 MHz BW, kurze Massefeder am Ausgangselko bei 2,0 A Last) = 42 mV_pp (stabil, kein Hiccup)."
+    - "30-Minuten-Dauerlastlauf: Temperatur an D201-Kühlblech und C202 stabil und unauffällig."
+sources:
+  - SRC-GH-SMPS-GUIDE
+  - SRC-AN-MICROCHIP-AN27
+  - SRC-AN-ADI-SMPS-LAB
+  - SRC-AN-ADI-AN1144
+  - SRC-STD-IEC61010-FLUKE
+  - SRC-GH-PSU-TESTS

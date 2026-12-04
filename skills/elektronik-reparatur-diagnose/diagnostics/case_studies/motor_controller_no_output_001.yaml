@@ -1,0 +1,328 @@
+case_id: motor_controller_no_output_001
+title: "Motorsteuerung: Leistungsausgang funktioniert nicht (Durchlegierter Low-Side-MOSFET mit Folgeschaden an Gate-Widerstand und Gate-Treiber)"
+case_type: fictional_training_case
+status: verified
+device:
+  category: motor_control
+  model: "Training-DC-Motorcontroller MC-24V15A (Fiktives Schulungsmodell)"
+  board_designation: "MC24-HBRIDGE-SIM"
+  hardware_revision: "Rev 2.0 (Simuliert)"
+  architecture_ref: arch_dc_bldc_motor_controller
+symptom:
+  description: >
+    Die 24-V-DC-H-Brücken-Motorsteuerung meldet eine aktive Logikversorgung
+    (grüne MCU-LED leuchtet), liefert jedoch an den Motorausgangsklemmen M+/M-
+    keine nutzbare Antriebsleistung; bei Belastung löst die 20-A-Leistungssicherung
+    erneut aus.
+  onset_context: >
+    Laut fiktivem Betriebsbericht blockierte das angetriebene Förderband
+    mechanisch unter Volllast, woraufhin die 20-A-DC-Bus-Sicherung F1 durchbrannte.
+    Nach einem unüberprüften Sicherungswechsel blieb der Motorantrieb tot bzw.
+    zog sofort Überstrom.
+observations:
+  - id: OBS-1
+    description: "Grüne Logik-LED (+5V_LOGIC) leuchtet bei strombegrenztem Logiktest; Leistungssicherung F1 (20 A) ist durchgebrannt."
+    observation_type: visual
+  - id: OBS-2
+    description: "Auf der Leistungsstufe sitzen vier N-Kanal-Leistungs-MOSFETs (Q1–Q4, TO-220 auf gemeinsamem Kühlkörper mit Isolierscheiben), jeweils mit SMD-Gate-Vorwiderstand (Aufdruck '100' = 10 Ohm) und zwei Halbbrücken-Gate-Treiber-ICs U3/U4."
+    observation_type: visual
+  - id: OBS-3
+    description: "Am SMD-Gate-Widerstand R_G2 von Low-Side-MOSFET Q2 zeigt sich unter der Lupe eine leichte dunkle Verfärbung an der Bauteilmitte."
+    observation_type: visual
+architecture:
+  architecture_id: arch_dc_bldc_motor_controller
+  known_blocks:
+    - "24-V-DC-Leistungsbus (+24V_BUS) mit 20-A-Sicherung F1 und Zwischenkreiselkos C_BUS"
+    - "Hilfs-Buck-Wandler -> +12V_DRV (Gate-Treiber-Versorgung) und +5V_LOGIC (MCU)"
+    - "Steuerlogik (MCU) erzeugt PWM-Signale mit Totzeit für Halbbrücken-Treiber U3 und U4"
+    - "H-Brücken-Endstufe aus vier N-Kanal-MOSFETs (Q1/Q2 Zweig A, Q3/Q4 Zweig B) und 0,02-Ohm-Low-Side-Strommessshunt R_SHUNT"
+    - "24-V-DC-Bürstenmotor an Klemmen M+ und M-"
+  unknown_details:
+    - "Kein vollständiger Herstellerschaltplan vorhanden; genaue Überstrom-Abschaltzeit der Firmware ist nicht dokumentiert."
+possible_causes:
+  - "Durchlegierter Leistungs-MOSFET (Drain-Source- und/oder Gate-Oxid-Kurzschluss) nach Überlast/Blockade mit möglichen Folgeschäden an Gate-Widerstand und Gate-Treiber"
+  - "Defekte Gate-Treiber-Hilfsversorgung (+12V_DRV fehlt -> UVLO sperrt Treiber)"
+  - "Unterbrochener Strommessshunt R_SHUNT oder dauerhaft ausgelöste Überstromschutz-Verriegelung"
+  - "Wicklungsschluss oder Masseschluss im angeschlossenen DC-Motor"
+hypotheses:
+  - id: H1
+    priority: 1
+    rationale: "Ausgelöste 20-A-Bus-Sicherung nach mechanischer Blockade plus verfärbter Gate-Widerstand R_G2 (OBS-3) sprechen sehr stark für einen MOSFET-Ausfall (Q2) inkl. möglichem Gate-Oxid-Durchbruch in Richtung Gate-Treiber U3."
+    description: "Leistungs-MOSFET Q2 ist durch Überlast/SOA-Verletzung durchlegiert und hat Gate-Widerstand R_G2 sowie den Gate-Treiber-Ausgang U3 beschädigt."
+    status: supported
+    evidence:
+      - OBS-1
+      - OBS-3
+      - M2
+      - M3
+      - M4
+  - id: H2
+    priority: 2
+    rationale: "Ein blockierter Motor kann auch selbst einen Wicklungsschluss erlitten haben, der eine neue Endstufe sofort wieder zerstören würde."
+    description: "Wicklungs- oder Kommutatorkurzschluss im angeschlossenen 24-V-DC-Motor."
+    status: contradicted
+    evidence:
+      - M5
+  - id: H3
+    priority: 3
+    rationale: "Fehlende +12V_DRV-Treiberversorgung verhindert ein Durchschalten der Endstufe, erklärt allein aber nicht das sofortige Auslösen der 20-A-Bus-Sicherung."
+    description: "Fehlende Gate-Treiber-Versorgung (+12V_DRV) oder fehlende PWM-Ansteuerung von der MCU."
+    status: contradicted
+    evidence:
+      - M2
+      - M4
+  - id: H4
+    priority: 4
+    rationale: "Ein durchgebrannter Shunt R_SHUNT könnte den Motorpfad unterbrechen, ist aber erst nach Prüfung der Halbleiter relevant."
+    description: "Unterbrochener Strommessshunt R_SHUNT blockiert Leistungsausgang."
+    status: contradicted
+    evidence:
+      - M3
+measurements:
+  - id: M1
+    procedure_ref: measurement_hv_discharge_verify_014
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Allpolig von der 24-V-Stromquelle getrennt, Motor abgeklemmt, Zwischenkreiselkos entladen"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: "0 V DC Sicherheitsziel"
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Hochstrom-Akkus/Netzteile vollständig getrennt; Motor gegen unkontrolliertes Drehen (Back-EMF) gesichert"
+        - "Restspannung an C_BUS vor stromlosen Messungen verifiziert"
+      special_notes: "Sichert spannungsfreien Zustand vor Halbleiter- und Widerstandsmessungen."
+    measurement_point: "Zwischenkreiselko C_BUS Pluspol (+24V_BUS)"
+    reference_point: "Leistungs-GND (-24V_BUS)"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "DC Voltage (V DC)"
+    probe_connection: "Direkt an den Haupt-Zwischenkreiskondensatoren."
+    expected:
+      range_or_value: "< 0,5 V DC"
+      classification: manufacturer_spec
+      basis: "Sicherheitsanforderung vor stromlosen Widerstands- und Diodenmessungen."
+    measured_value: 0.04
+    unit: "V"
+    interpretation: >
+      Zwischenkreis ist sicher entladen (0,04 V). Statische MOSFET- und
+      Treiberprüfungen können jetzt gefahrlos erfolgen.
+  - id: M2
+    procedure_ref: measurement_mosfet_static_011
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei (M1); nach auffälliger In-Circuit-Vorprüfung (0,4 Ohm D-S an Q2) wurde Q2 vollständig ausgelötet; Q1, Q3, Q4 ebenfalls geprüft"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "ESD-Schutz beim Prüfen der ausgelöteten MOSFETs"
+        - "Gate vor jeder D-S-Prüfung kurz gegen Source entladen"
+      special_notes: "Isolierte statische MOSFET-Prüfung aller vier Brückentransistoren gemäß Datenblatt-Pinout (G-D-S)."
+    measurement_point: "Q2 Drain, Gate, Source (isoliert) sowie Vergleich Q1, Q3, Q4"
+    reference_point: "Jeweiliger Gegenanschluss (D-S, G-S, G-D in beiden Polaritäten)"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Diode Test (V) & Resistance (Ohm)"
+    probe_connection: "Alle drei Anschlusskombinationen in beiden Polaritäten nach Gate-Entladung gemessen."
+    expected:
+      range_or_value: "G-S und G-D: OL (> 10 MOhm); D-S: Body-Diode ca. 0,45–0,65 V (S+ -> D-), Sperrrichtung OL"
+      classification: datasheet_value
+      basis: "Datenblatt eines N-Kanal-Leistungs-MOSFETs (60 V / 50 A)."
+    measured_value: "Q2 isoliert: D-S = 0.28 Ohm, G-S = 1.6 Ohm, G-D = 1.9 Ohm; Q1/Q3/Q4: G-S/G-D = OL, Body-Diode = 0.51 V / OL"
+    unit: "Ohm / V"
+    interpretation: >
+      Low-Side-MOSFET Q2 ist vollständig durchlegiert — sowohl Drain-Source
+      (0,28 Ohm) als auch das Gate-Oxid zu Source und Drain (1,6 Ohm / 1,9 Ohm)!
+      Q1, Q3 und Q4 sind statisch unauffällig. Wegen des Gate-Oxid-Durchbruchs
+      an Q2 MUSS nun zwingend das gesamte Gate-Ansteuernetzwerk (R_G2 und
+      Gate-Treiber U3) geprüft werden, bevor jemals ein neuer MOSFET eingesetzt wird!
+  - id: M3
+    procedure_ref: measurement_resistance_isolated_006
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei; Gate-Widerstand R_G2 einseitig abgelötet, Shunt R_SHUNT geprüft"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Spannungsfreiheit durch M1 gesichert"
+      special_notes: "Prüft den verfärbten Gate-Widerstand R_G2 (OBS-3) und den Strommessshunt R_SHUNT."
+    measurement_point: "Gate-Vorwiderstand R_G2 (Aufdruck '100' = 10 Ohm) sowie Shunt R_SHUNT (0,02 Ohm)"
+    reference_point: "Jeweiliges zweites Bauteilpad"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "R_G2 einseitig isoliert gemessen; R_SHUNT im niedrigen Ohm-Bereich geprüft."
+    expected:
+      range_or_value: "R_G2: 9,5–10,5 Ohm (10 Ohm ±5 %); R_SHUNT: < 0,1 Ohm (nominal 0,02 Ohm)"
+      classification: datasheet_value
+      basis: "SMD-Aufdruck '100' (10 Ohm) bzw. Bestückungsaufdruck R020 (0,02 Ohm)."
+    measured_value: "R_G2 = OL (vollständig unterbrochen); R_SHUNT = 0.03 Ohm (intakt)"
+    unit: "Ohm"
+    interpretation: >
+      Der Gate-Widerstand R_G2 ist durch den Kurzschlussstrom aus dem
+      durchbrochenen Q2-Gate vollständig durchgebrannt (OL). Shunt R_SHUNT ist
+      intakt (H4 widerlegt). Ein bloßer Tausch von Q2 hätte wegen des offenen
+      R_G2 ein schwebendes Gate hinterlassen — sofortige thermische Zerstörung
+      des neuen MOSFETs im Linearbetrieb!
+  - id: M4
+    procedure_ref: measurement_diode_test_008
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei; Q2 und R_G2 sind ausgebaut, sodass Pin LO von Gate-Treiber U3 elektrisch isoliert liegt"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "ESD-Schutz beim Prüfen des Gate-Treiber-ICs"
+      special_notes: "Vergleichsmessung des beschädigten Zweigs (U3 LO) gegen den intakten baugleichen Treiber U4 LO."
+    measurement_point: "Gate-Treiber U3 Pin LO (Low-Side-Ausgang) im Vergleich zu U4 Pin LO"
+    reference_point: "Treiber-GND (COM) sowie +12V_DRV (VCC)"
+    instrument: "Digitalmultimeter (DMM)"
+    mode: "Diode Test (V) & Resistance (Ohm)"
+    probe_connection: "Rot an GND, schwarz an LO sowie Vergleich zu VCC; identische Messung an Referenz-IC U4."
+    expected:
+      range_or_value: "Vergleichswert am identischen intakten Kanal U4 LO: ca. 0,55–0,75 V (interne Schutzdioden), kein Kurzschluss"
+      classification: circuit_dependent_reference
+      basis: "Direkte Vergleichsmessung am schaltungsgleichen zweiten Halbbrücken-Treiber U4 derselben Platine."
+    measured_value: "U3 LO zu GND = 0.004 V (1.1 Ohm); U4 LO zu GND (Referenz) = 0.61 V (> 50 kOhm)"
+    unit: "V / Ohm"
+    interpretation: >
+      Die interne Ausgangsstufe des Gate-Treibers U3 (Pin LO) wurde durch die
+      Rückspannung aus dem Q2-Gate-Durchbruch ebenfalls auf 1,1 Ohm gegen GND
+      zerstört. Alleiniger Ersatz von Q2 und R_G2 hätte keine Ansteuerung geliefert
+      (oder die +12V_DRV-Schiene belastet). H1 ist vollumfänglich bestätigt.
+  - id: M5
+    procedure_ref: measurement_resistance_isolated_006
+    is_simulated: true
+    value_classification: fictional_training_value
+    conditions:
+      operating_state: "Spannungsfrei, 24-V-DC-Motor vollständig von den Klemmen M+/M- abgeklemmt"
+      power_source_state: "Spannungsfrei"
+      supply_voltage_nominal: null
+      ambient_temp_c: 22
+      safety_precautions:
+        - "Motorwelle langsam von Hand gedreht, während Anschlussleitungen abgeklemmt sind"
+      special_notes: "Ursachenprüfung am Motor (H2), bevor die reparierte Endstufe belastet wird."
+    measurement_point: "Motoranschluss M+ (und gegen Motorgehäuse)"
+    reference_point: "Motoranschluss M- (und Motorgehäuse)"
+    instrument: "Digitalmultimeter (DMM, REL-genullt)"
+    mode: "Resistance (Ohm)"
+    probe_connection: "Direkt an den abgeklemmten Motorleitungen; zusätzlich Isolation zu Metallgehäuse geprüft."
+    expected:
+      range_or_value: "Wicklungswiderstand ca. 0,6–1,2 Ohm (laut fiktivem Motordatenblatt 0,8 Ohm ±20 %); Isolation zum Gehäuse > 10 MOhm (OL)"
+      classification: datasheet_value
+      basis: "Fiktives Motordatenblatt des 24-V-/15-A-DC-Antriebs."
+    measured_value: "M+ zu M- = 0.84 Ohm (gleichmäßig beim Drehen); M+/M- zu Gehäuse = OL"
+    unit: "Ohm"
+    interpretation: >
+      Der Motor selbst ist elektrisch intakt und hat keinen Wicklungs- oder
+      Masseschluss (H2 widerlegt). Die auslösende Ursache war die mechanische
+      Überlast/Blockade am Förderband, die Q2 thermisch über seine Safe Operating
+      Area (SOA) hinaus belastete.
+diagnostic_steps:
+  - step: 1
+    goal: "Zwischenkreis sicher entladen und Spannungsfreiheit bestätigen."
+    why_this_step_first_or_next: "Zwingende Voraussetzung vor jeder Halbleiterprüfung an einer Leistungsstufe."
+    measurement_ref: M1
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: unresolved
+        evidence_ref: M1
+        reason: "Spannungsfreier Arbeitszustand dokumentiert; Halbleiterdiagnose kann sicher starten."
+    next_decision: "Leistungs-MOSFETs Q1–Q4 statisch prüfen und verdächtigen Q2 isoliert vermessen (M2)."
+  - step: 2
+    goal: "Kurzgeschlossenen Leistungshalbleiter und Art des Ausfalls (D-S vs. Gate-Oxid) identifizieren."
+    why_this_step_first_or_next: "Ein Gate-Oxid-Durchbruch ist das entscheidende Warnsignal für Folgeschäden im Treiberpfad."
+    measurement_ref: M2
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M2
+        reason: "Q2 zeigt sowohl D-S-Kurzschluss (0,28 Ohm) als auch Gate-Durchbruch (1,6 Ohm)."
+      - hypothesis_id: H3
+        new_status: weakened
+        evidence_ref: M2
+        reason: "Die durchgebrannte Sicherung und fehlende Ausgabe sind kausal auf den Endstufen-Kurzschluss zurückzuführen."
+    next_decision: "Verfärbten Gate-Widerstand R_G2 und Strommessshunt R_SHUNT isoliert prüfen (M3)."
+  - step: 3
+    goal: "Folgeschäden im Gate-Pfad (R_G2) und Leistungspfad (R_SHUNT) prüfen."
+    why_this_step_first_or_next: "Verhindert katastrophale Zweitausfälle durch ein unbemerkt offenes Gate."
+    measurement_ref: M3
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M3
+        reason: "R_G2 ist vollständig unterbrochen (OL)."
+      - hypothesis_id: H4
+        new_status: contradicted
+        evidence_ref: M3
+        reason: "Strommessshunt R_SHUNT misst intakte 0,03 Ohm."
+    next_decision: "Gate-Treiber U3 Ausgang LO im Vergleich zum baugleichen intakten Treiber U4 prüfen (M4)."
+  - step: 4
+    goal: "Schäden am Gate-Treiber-IC U3 zweifelsfrei feststellen."
+    why_this_step_first_or_next: "Nutzt die symmetrische H-Brücken-Architektur für einen präzisen Referenzvergleich ohne Schaltplan."
+    measurement_ref: M4
+    hypothesis_updates:
+      - hypothesis_id: H1
+        new_status: supported
+        evidence_ref: M4
+        reason: "U3 LO ist gegen GND auf 1,1 Ohm kurzgeschlossen (Referenz U4 LO: 0,61 V)."
+      - hypothesis_id: H3
+        new_status: contradicted
+        evidence_ref: M4
+        reason: "Treiberdefekt ist Folge des MOSFET-Gate-Durchbruchs, nicht einer isoliert fehlenden Logikversorgung."
+    next_decision: "Abgeklemmten Motor separat prüfen (M5), um Folgeschäden beim Wiedereinschalten auszuschließen."
+  - step: 5
+    goal: "Motorwicklungen und Isolation vor der Instandsetzung ausschließen."
+    why_this_step_first_or_next: "Ein kurzgeschlossener Motor würde die frisch reparierte H-Brücke beim ersten Einschalten sofort wieder zerstören."
+    measurement_ref: M5
+    hypothesis_updates:
+      - hypothesis_id: H2
+        new_status: contradicted
+        evidence_ref: M5
+        reason: "Motor misst normale 0,84 Ohm und OL zum Gehäuse."
+    next_decision: "Q2, R_G2, U3 und Sicherung F1 ersetzen; vor Bestückung von Q2 Gate-Ansteuersignal ohne Bus-Leistung verifizieren."
+root_cause:
+  status: confirmed
+  description: >
+    Überlastbedingter Ausfall (SOA-/Übertemperatur-Legierung) des Low-Side-MOSFETs
+    Q2 nach mechanischer Förderband-Blockade mit Gate-Oxid-Durchbruch, der in
+    Kette den 10-Ohm-Gate-Widerstand R_G2 durchgebrannt und den Low-Side-Ausgang
+    des Gate-Treibers U3 kurzgeschlossen hat.
+  supporting_evidence:
+    - OBS-1
+    - OBS-3
+    - M2
+    - M3
+    - M4
+    - M5
+  underlying_cause_check: >
+    Kühlkörper-Anpressdruck und Isolierscheibe unter Q2 geprüft (Wärmeleitpaste
+    erneuert); mechanische Blockade am Förderband vor Wiederinbetriebnahme
+    beseitigt; Bootstrap-Diode und -Kondensator an U3 sowie +12V_DRV überprüft
+    (unauffällig); Motorwicklungen intakt (M5).
+repair:
+  status: performed_simulated
+  action: >
+    Gate-Treiber U3, Gate-Vorwiderstand R_G2 (10 Ohm), Leistungs-MOSFET Q2
+    (exakter Originaltyp hinsichtlich V_DS, R_DS(on), Q_g und Gehäuse) sowie
+    20-A-Bus-Sicherung F1 ersetzt; frische Wärmeleitverbindung und intakte
+    Isolierscheibe montiert.
+  precautions_before_power_on:
+    - "Zweistufiger Test: Zuerst U3 und R_G2 eingelötet OHNE Q2, +12V_DRV und sauberes PWM-Gate-Signal (0 V / 12 V Rechteck) am Gate-Pad von Q2 mit dem Oszilloskop verifiziert."
+    - "Erst nach bestätigtem sauberem Gate-Signal neuen Q2 eingebaut und Isolation zum Kühlkörper per Durchgangstest geprüft."
+    - "Erstes Einschalten der Endstufe über strombegrenztes Labornetzteil (24,0 V DC, 1,5 A Limit) an einer Prüflast (Glühlampe/Lastwiderstand) vor Anschluss des realen Motors."
+verification:
+  status: passed_simulated
+  results:
+    - "Simulierte Messung (fictional_training_value): +12V_DRV = 12,02 V, +5V_LOGIC = 5,00 V stabil."
+    - "Saubere komplementäre Gate-Signale mit korrekter Totzeit an allen vier MOSFET-Gates verifiziert."
+    - "Vorwärts- und Rückwärtslauf des 24-V-Motors über gesamten Drehzahlbereich ruckelfrei; Motorstrom im Leerlauf 1,8 A, unter Nennlast 9,4 A; Temperatur aller vier MOSFETs symmetrisch und unauffällig."
+sources:
+  - SRC-AN-INFINEON-MOSFET
+  - SRC-GH-EMERSONEIMS
+  - SRC-AN-TI-SBVA094
+  - SRC-STD-IEC61010-FLUKE
+  - SRC-GH-BDFIX

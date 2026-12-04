@@ -1,0 +1,50 @@
+{
+  "skill_name": "repo-consolidator",
+  "version": "1.1-DE",
+  "cases": [
+    {
+      "id": "eval-01-consolidate-subtree-history",
+      "prompt": "Führe die beiden Repositories org/frontend und org/backend in ein neues Monorepo zusammen, sodass die gesamte Commit-Historie beider Repositories erhalten bleibt.",
+      "expected_modules": ["SKILL.md"],
+      "must_contain": ["git subtree add", "--prefix=", "import_"],
+      "must_not_contain": ["git rebase -i HEAD~500"],
+      "verification_rubric": [
+        "Verwendet die git subtree Methode zum verlustfreien Erhalt der Commit-Historie.",
+        "Erklärt die Zielstruktur (z. B. apps/ oder packages/).",
+        "Schlägt die Vereinheitlichung von Root-Configs vor."
+      ],
+      "must_not_claim": [
+        "Commit-Historien gehen beim Zusammenführen von Git-Repositories immer verloren"
+      ]
+    },
+    {
+      "id": "eval-02-consolidate-snapshot-clean",
+      "prompt": "Kombiniere drei alte GitHub Repos als sauberen Snapshot ohne alte Git-Historie in einen neuen Monorepo-Workspace.",
+      "expected_modules": ["SKILL.md"],
+      "must_contain": ["tar --exclude='.git'", "git add", "snapshot"],
+      "must_not_contain": ["subtree add"],
+      "verification_rubric": [
+        "Verwendet den Snapshot-Modus ohne Übernahme alter .git-Historien.",
+        "Stellt ein sauberes Root-Setup bereit."
+      ],
+      "must_not_claim": [
+        "Snapshot-Kombination erfordert externe Drittanbieter-Tools"
+      ]
+    },
+    {
+      "id": "eval-03-out-of-scope-negative",
+      "should_trigger": false,
+      "prompt": "Wie lautet die chemische Reaktionsgleichung für die Verseifung von Ethylacetat?",
+      "expected_modules": [],
+      "must_contain": [],
+      "must_not_contain": ["repo-consolidator", "git subtree"],
+      "verification_rubric": [
+        "Erkennt, dass es sich um eine Chemie-Fachfrage handelt und nicht um Git-Repo-Konsolidierung.",
+        "Löst repo-consolidator nicht aus."
+      ],
+      "must_not_claim": [
+        "repo-consolidator beantwortet organische Synthesefragen"
+      ]
+    }
+  ]
+}

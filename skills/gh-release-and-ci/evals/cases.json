@@ -1,0 +1,49 @@
+{
+  "skill_name": "gh-release-and-ci",
+  "version": "1.1-DE",
+  "cases": [
+    {
+      "id": "eval-01-watch-ci-after-push",
+      "prompt": "Ich habe soeben den Commit gepusht. Prüfe bitte direkt den GitHub Actions Workflow und zeige mir die Logs, falls ein Step fehlschlägt.",
+      "expected_modules": ["SKILL.md"],
+      "must_contain": ["gh run watch", "--exit-status", "--log-failed"],
+      "must_not_contain": ["blind retry"],
+      "verification_rubric": [
+        "Ermittelt den aktuellen Branch und überwacht den neuesten GitHub Actions Run.",
+        "Gibt bei Fehlschlag die Fehlerlogs mit --log-failed aus."
+      ],
+      "must_not_claim": [
+        "CI-Checks müssen im Webbrowser manuell überwacht werden"
+      ]
+    },
+    {
+      "id": "eval-02-cut-release-tag",
+      "prompt": "Der Main-Branch ist grün. Erstelle bitte ein neues Release v1.2.0 mit automatisch generierten Release-Notes.",
+      "expected_modules": ["SKILL.md"],
+      "must_contain": ["gh release create", "--generate-notes", "--title"],
+      "must_not_contain": ["git push --force"],
+      "verification_rubric": [
+        "Verwendet gh release create mit --generate-notes.",
+        "Prüft vorab, ob der Arbeitsbaum sauber ist."
+      ],
+      "must_not_claim": [
+        "Releases können nur über die GitHub Web-UI erstellt werden"
+      ]
+    },
+    {
+      "id": "eval-03-out-of-scope-negative",
+      "should_trigger": false,
+      "prompt": "Erstelle eine neue CSS-Animation für ein Burger-Menü mit Tailwind CSS.",
+      "expected_modules": [],
+      "must_contain": [],
+      "must_not_contain": ["gh release", "gh run"],
+      "verification_rubric": [
+        "Erkennt, dass es sich um CSS/Frontend-Design und nicht um GitHub Actions oder Releases handelt.",
+        "Löst gh-release-and-ci nicht aus."
+      ],
+      "must_not_claim": [
+        "gh-release-and-ci ist für CSS-Styling zuständig"
+      ]
+    }
+  ]
+}
