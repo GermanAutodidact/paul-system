@@ -1,0 +1,14 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Runtime / Caches
+__pycache__/
+*.pyc
+node_modules/
+*.log
+.env
+.env.*
+artifacts/
+tmp/
